@@ -2562,7 +2562,7 @@ function renderComboCard(a) {
            : (a.useG ? 'Google Ads only' : (a.useM ? 'Meta only' : '&mdash;'))]
   ];
   // a selected metric that the Channel filter has hidden falls back to spend
-  if ((comboMetric === 'sv' && !a.useG) || (comboMetric === 'fmf' && a.ch === 'google')) comboMetric = 'spend';
+  if (((comboMetric === 'sv' || comboMetric === 'cpv') && !a.useG) || ((comboMetric === 'fmf' || comboMetric === 'cpf') && a.ch === 'google')) comboMetric = 'spend';
   function kpiCardHtml(cls, label, value, subText, key) {
     var on = key === comboMetric;
     return '<div class="kpi-card ' + cls + ' selectable' + (on ? ' selected' : '') + '" role="button" tabindex="0" aria-pressed="' + (on ? 'true' : 'false') + '" ' +
@@ -2576,21 +2576,28 @@ function renderComboCard(a) {
     return kpiCardHtml(c[0], c[1], c[2], c[3], keys[idx]);
   }).join('');
 
-  // channel-specific results: Store Visits for Google Ads, FMF Claims for Meta
+  // channel-specific results: Store Visits (+ cost) for Google Ads, FMF Claims (+ cost) for Meta
   var rc = [];
   if (a.ch !== 'meta') {
     var cpv = a.g.sv > 0 ? a.g.spend / a.g.sv : null;
-    rc.push(kpiCardHtml('highlight', 'Store Visits &middot; Google Ads', numFmt(Math.round(a.g.sv)),
-      cpv === null ? 'Reported (&divide;2 from Google Ads)' : '$' + fmt$(cpv) + ' per visit', 'sv'));
+    rc.push(kpiCardHtml('highlight', 'Store Visits &middot; Google Ads', numFmt(Math.round(a.g.sv)), 'Reported (&divide;2 from Google Ads)', 'sv'));
+    rc.push(kpiCardHtml('highlight', 'Cost per Store Visit &middot; Google Ads', cpv === null ? '&mdash;' : '$' + fmt$(cpv), 'Total cost &divide; store visits', 'cpv'));
   }
   if (a.ch !== 'google') {
-    var fVal = '&mdash;', fSub;
-    if (!metaHasFmf) fSub = 'Not connected yet';
-    else if (a.campsExcludedMeta) fSub = 'Left out by the Campaign filter';
-    else if (!a.useM) fSub = 'Meta data unavailable';
-    else { fVal = numFmt(Math.round(a.m.fmf)); fSub = a.m.fmf > 0 ? '$' + fmt$(a.m.spend / a.m.fmf) + ' per claim' : 'No claims in this range'; }
+    var fVal = '&mdash;', fSub, cVal = '&mdash;', cSub;
+    if (!metaHasFmf) { fSub = 'Not connected yet'; cSub = 'Not connected yet'; }
+    else if (a.campsExcludedMeta) { fSub = 'Left out by the Campaign filter'; cSub = fSub; }
+    else if (!a.useM) { fSub = 'Meta data unavailable'; cSub = fSub; }
+    else {
+      fVal = numFmt(Math.round(a.m.fmf));
+      fSub = a.m.fmf > 0 ? 'Claims in the selected range' : 'No claims in this range';
+      if (a.m.fmf > 0) cVal = '$' + fmt$(a.m.spend / a.m.fmf);
+      cSub = a.m.fmf > 0 ? 'Meta spend &divide; FMF claims' : 'No claims in this range';
+    }
     rc.push(kpiCardHtml('highlight', 'FMF Claims &middot; Meta', fVal, fSub, 'fmf'));
+    rc.push(kpiCardHtml('highlight', 'Cost per FMF Claim &middot; Meta', cVal, cSub, 'cpf'));
   }
+  document.getElementById('resultKpis').className = 'kpi-grid ' + (rc.length > 2 ? 'four' : 'two');
   document.getElementById('resultKpis').innerHTML = rc.join('');
 
   document.getElementById('comboTitle').textContent =
@@ -2605,11 +2612,15 @@ function renderComboCard(a) {
     clicks: { name: 'Clicks',      g: 'gc', m: 'mc', cur: false },
     cpm:    { name: 'Avg CPM',     ratio: true, cur: true },
     sv:     { name: 'Store Visits', g: 'gsv', only: 'g', cur: false, title: 'Monthly Store Visits (Google Ads)' },
-    fmf:    { name: 'FMF Claims',   m: 'mf',  only: 'm', cur: false, title: 'Monthly FMF Claims (Meta)' }
+    fmf:    { name: 'FMF Claims',   m: 'mf',  only: 'm', cur: false, title: 'Monthly FMF Claims (Meta)' },
+    cpv:    { name: 'Cost per Store Visit', ratio: true, rkind: 'cpv', only: 'g', cur: true, title: 'Monthly Cost per Store Visit (Google Ads)' },
+    cpf:    { name: 'Cost per FMF Claim',   ratio: true, rkind: 'cpf', only: 'm', cur: true, title: 'Monthly Cost per FMF Claim (Meta)' }
   }[comboMetric] || { name: 'Spend', g: 'g', m: 'm', cur: true };
   document.getElementById('comboChartTitle').textContent = MM.title || ('Monthly ' + MM.name + ' by Channel');
   function val(m, side) {
     var x = a.months[m];
+    if (MM.rkind === 'cpv') return x.gsv > 0 ? round2(x.g / x.gsv) : null;
+    if (MM.rkind === 'cpf') return x.mf > 0 ? round2(x.m / x.mf) : null;
     if (MM.ratio) {
       var sp = side === 'g' ? x.g : (side === 'm' ? x.m : x.g + x.m);
       var im = side === 'g' ? x.gi : (side === 'm' ? x.mi : x.gi + x.mi);
@@ -2643,7 +2654,7 @@ function renderComboCard(a) {
   });
 
   var notes = [];
-  if (comboMetric === 'fmf' && !metaHasFmf) notes.push('FMF Claims for Meta aren&rsquo;t connected yet, so this chart is empty. It will fill in once the Meta feed includes an &ldquo;FMF Claims&rdquo; column.');
+  if ((comboMetric === 'fmf' || comboMetric === 'cpf') && !metaHasFmf) notes.push('FMF Claims for Meta aren&rsquo;t connected yet, so this chart is empty. It will fill in once the Meta feed includes an &ldquo;FMF Claims&rdquo; column.');
   if (a.metaMissing) notes.push('Meta data isn&rsquo;t available right now, so only Google Ads is shown.');
   if (a.campsExcludedMeta) notes.push('A Campaign filter is on. It applies to Google Ads only, so Meta is left out.');
   if (a.useM && !a.unscoped) notes.push('National Meta campaigns are left out while a Region, RMC or Franchise Partner filter is on.');
