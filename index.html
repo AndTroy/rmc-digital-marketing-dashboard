@@ -1166,7 +1166,7 @@
         <div class="pace-controls">
           <select class="pace-select" id="paceFilter" onchange="paceExpanded=false; renderPaceTable()">
             <option value="all">All sites</option>
-            <option value="off">Off pace (more than $2.00 from needed)</option>
+            <option value="off">Off pace (projected under or over budget)</option>
             <option value="Under">Projected under budget</option>
             <option value="Over">Projected over budget</option>
             <option value="On track">On track</option>
@@ -2064,7 +2064,7 @@ function renderSimTable() {
    Needed Daily Spend = (Total Budget - Spend To Date) / Days Left.
 ================================================================ */
 var PACE_CSV_URL = 'https://docs.google.com/spreadsheets/d/1qec_c9vZUX0XexyWEa4yAAn_4bWSaX4KUAjlpnUR7N8/gviz/tq?tqx=out:csv&headers=1&sheet=Budget+Tracker+Feed';
-var PACE_TOLERANCE = 2.00;   // a site is "off pace" when |current - needed| is more than this ($/day)
+var PACE_TOLERANCE = 2.00;   // Daily Gap cell is colored when |current - needed| is more than this ($/day); "Off pace" itself follows Status (Under/Over)
 var paceData = [];
 var paceAsOf = '';
 var paceExpanded = false;
@@ -2168,14 +2168,13 @@ function renderPaceTable() {
   // Summary counts reflect the region / RMC / search scope, before the status dropdown
   var nOff = 0, nUnder = 0, nOver = 0, nOn = 0, tCur = 0, tNeed = 0, tSpend = 0, tTotal = 0, tProj = 0;
   rows.forEach(function(r) {
-    if (r.gapAbs !== null && r.gapAbs > PACE_TOLERANCE + 1e-9) nOff++;
-    if (r.status === 'Under') nUnder++;
-    else if (r.status === 'Over') nOver++;
+    if (r.status === 'Under') { nUnder++; nOff++; }
+    else if (r.status === 'Over') { nOver++; nOff++; }
     else if (r.status === 'On track') nOn++;
   });
 
   var shown = rows.filter(function(r) {
-    if (pf === 'off') return r.gapAbs !== null && r.gapAbs > PACE_TOLERANCE + 1e-9;
+    if (pf === 'off') return r.status === 'Under' || r.status === 'Over';
     if (pf !== 'all') return r.status === pf;
     return true;
   });
@@ -2252,7 +2251,7 @@ function renderPaceTable() {
   document.getElementById('paceSummary').style.display = '';
   document.getElementById('paceSummary').innerHTML =
     '<div><div class="sim-stat-label">Sites</div><div class="sim-stat-value">' + numFmt(rows.length) + '</div></div>' +
-    '<div><div class="sim-stat-label">Off pace (&gt; $' + PACE_TOLERANCE.toFixed(2) + ')</div><div class="sim-stat-value">' + numFmt(nOff) + '</div></div>' +
+    '<div><div class="sim-stat-label">Off pace</div><div class="sim-stat-value">' + numFmt(nOff) + '</div></div>' +
     '<div><div class="sim-stat-label">Under</div><div class="sim-stat-value">' + numFmt(nUnder) + '</div></div>' +
     '<div><div class="sim-stat-label">Over</div><div class="sim-stat-value">' + numFmt(nOver) + '</div></div>' +
     '<div><div class="sim-stat-label">On track</div><div class="sim-stat-value">' + numFmt(nOn) + '</div></div>' +
@@ -2285,8 +2284,9 @@ function renderPaceTable() {
   document.getElementById('paceNote').innerHTML =
     '<strong>Needed Daily Spend</strong> = (Total Budget &minus; Spend To Date) &divide; Days Left, using Google Ads spend through yesterday. ' +
     '<strong>Daily Gap</strong> is Current Daily Budget minus Needed Daily Spend: a plus means the daily budget is higher than needed to finish the month on plan, ' +
-    'a minus means it is lower. A site is flagged when the gap is more than $' + PACE_TOLERANCE.toFixed(2) + ' either way, and rows are sorted with the biggest gaps first. ' +
+    'a minus means it is lower. The gap is colored when it is more than $' + PACE_TOLERANCE.toFixed(2) + ' either way, as a hint about which direction to adjust, and rows are sorted with the biggest gaps first. ' +
     '<strong>Status</strong> compares projected month-end spend to the total budget: Under below 90%, Over above 110%. ' +
+    '<strong>Off pace</strong> counts the sites whose Status is Under or Over. ' +
     'Google can spend up to 2&times; a campaign&rsquo;s daily budget on any single day, so month-end spend is capped at roughly 30.4&times; the daily budget rather than being exact each day. ' +
     'This table is rewritten each morning' + (paceAsOf ? ' (last update ' + esc(simDateLabel(paceAsOf)) + ')' : '') + ', so budget changes made during the day appear the next morning.';
 }
