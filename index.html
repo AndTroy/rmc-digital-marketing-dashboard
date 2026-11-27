@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Tommy's Express — Google Ads Performance Dashboard</title>
+  <title>Tommy's Express — RMC Digital Marketing Dashboard</title>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;900&display=swap" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
@@ -82,7 +82,7 @@
       font-weight: 500;
     }
 
-    #reloadBtn, #pdfBtn, #refreshBtn {
+    #pdfBtn, #refreshBtn {
       background: rgba(255,255,255,0.18);
       border: 1px solid rgba(255,255,255,0.35);
       color: white;
@@ -96,7 +96,7 @@
       transition: background 0.2s;
     }
 
-    #reloadBtn:hover, #pdfBtn:hover, #refreshBtn:hover { background: rgba(255,255,255,0.28); }
+    #pdfBtn:hover, #refreshBtn:hover { background: rgba(255,255,255,0.28); }
 
     /* ── CONTAINER ───────────────────────────────────── */
     .container {
@@ -834,13 +834,12 @@
   <div class="header-wordmark">
     <span class="header-brand">Tommy's Express</span>
     <div class="header-divider"></div>
-    <span class="header-title">Google Ads Performance Dashboard</span>
+    <span class="header-title">RMC Digital Marketing Dashboard</span>
   </div>
   <div class="header-right">
     <span id="dataStatus">Loading data…</span>
     <button id="pdfBtn" onclick="downloadPDF()" style="display:none" title="Save the current tab, with the filters applied, as a PDF">⤓ Download PDF</button>
     <button id="refreshBtn" onclick="autoLoadSheet()" style="display:none">↻ Refresh</button>
-    <button id="reloadBtn" onclick="document.getElementById('fileInput').click()" style="display:none">↑ Upload CSV</button>
   </div>
 </header>
 
@@ -1437,7 +1436,6 @@ function autoLoadSheet() {
       document.getElementById('loadingState').style.display = 'none';
       document.getElementById('fallbackState').style.display = 'block';
       document.getElementById('dataStatus').textContent = 'Live fetch unavailable';
-      document.getElementById('reloadBtn').style.display = 'inline-block';
     });
 }
 
@@ -1521,7 +1519,6 @@ function initDashboard() {
   document.getElementById('uploadSection').style.display = 'none';
   document.getElementById('dashboard').style.display     = 'block';
   document.getElementById('refreshBtn').style.display    = 'inline-block';
-  document.getElementById('reloadBtn').style.display     = 'inline-block';
   document.getElementById('pdfBtn').style.display        = 'inline-block';
 
   // Build filter options
