@@ -246,6 +246,11 @@
       border-radius: 0 0 8px 8px !important;
     }
 
+    .filter-chips { display:flex; flex-wrap:wrap; gap:6px; margin:-4px 0 12px; }
+    .filter-chips:empty { display:none; }
+    .filter-chip { font-size:11px; font-weight:600; padding:3px 10px; border-radius:12px; background:#f4f4f4; color:#444; border:1px solid var(--mid-gray); }
+    .filter-chip.g { border-color:var(--red); color:var(--red); background:#fff5f5; }
+    .filter-chip.m { border-color:#111; color:#111; background:#f0f0f0; }
     .campaign-hint {
       font-size: 10px;
       color: #aaa;
@@ -932,10 +937,16 @@
         <div class="filter-label">Month To</div>
         <select class="filter-select" id="filterTo" style="min-width:130px"></select>
       </div>
-      <div class="filter-group campaign-filter-group">
-        <div class="filter-label">Campaign</div>
-        <input type="text" class="campaign-search-input" id="campaignSearch" placeholder="Search campaigns…">
+      <div class="filter-group campaign-filter-group" id="campGroupGoogle">
+        <div class="filter-label">Google Ads Campaign</div>
+        <input type="text" class="campaign-search-input" id="campaignSearch" placeholder="Search Google Ads campaigns…">
         <select multiple class="filter-select campaign-multi" id="filterCampaign" size="6"></select>
+        <div class="campaign-hint">Hold Ctrl / ⌘ to select multiple &nbsp;·&nbsp; none selected = show all</div>
+      </div>
+      <div class="filter-group campaign-filter-group" id="campGroupMeta">
+        <div class="filter-label">Meta Ads Campaign</div>
+        <input type="text" class="campaign-search-input" id="metaCampaignSearch" placeholder="Search Meta Ads campaigns…">
+        <select multiple class="filter-select campaign-multi" id="filterMetaCampaign" size="6"></select>
         <div class="campaign-hint">Hold Ctrl / ⌘ to select multiple &nbsp;·&nbsp; none selected = show all</div>
       </div>
       <button class="reset-btn" onclick="resetFilters()" style="align-self:flex-end">Reset</button>
@@ -984,6 +995,7 @@
       <div class="table-header-row">
         <div class="table-title" id="comboTitle">Digital Marketing Summary</div>
       </div>
+      <div class="filter-chips" id="comboChips"></div>
       <div class="kpi-grid four" id="comboKpis"></div>
       <div class="channel-label" style="margin-top:0">Results by channel</div>
       <div class="kpi-grid two" id="resultKpis"></div>
@@ -1494,6 +1506,73 @@ function buildCampaignOptions(filterText) {
   });
 }
 
+/* Meta campaign names carry a different tracking slug than Google's
+   (e.g. "..._TEAG3631_franchise-partner_annual_2026_new-subscriptions_pa467_northeast").
+   Cut from the funding-source word onward, then drop a trailing "#N". The task
+   number (TEAGxxxx) stays because it is part of how people recognise a campaign. */
+function cleanMetaCampaignName(name) {
+  if (!name) return '';
+  return name.replace(/[_\s]+(?:franchise-partner|franchise|corporate|lbf)[_\s][\s\S]*$/i, '')
+             .replace(/\s*#\d+\s*$/, '').replace(/\s+/g, ' ').trim();
+}
+
+var allMetaCampaigns = [];   // [{name, sites:[siteIds], national:bool}]
+function indexMetaCampaigns() {
+  var by = {};
+  metaData.concat(metaNational).forEach(function(r) {
+    var c = r.campClean;
+    if (!c) return;
+    var o = by[c] || (by[c] = { name: c, sites: {}, national: false });
+    if (r.siteId === 'NATIONAL') o.national = true; else o.sites[r.siteId] = true;
+  });
+  allMetaCampaigns = Object.keys(by).sort().map(function(k) {
+    return { name: by[k].name, sites: Object.keys(by[k].sites), national: by[k].national };
+  });
+}
+
+function buildMetaCampaignOptions(filterText) {
+  var sel = document.getElementById('filterMetaCampaign');
+  if (!sel) return;
+  var selected = getSelectedMetaCampaigns();
+  sel.innerHTML = '';
+  var q = (filterText || '').toLowerCase();
+  var rmcSites = getScopeSites();
+  var accEl = document.getElementById('filterAccount');
+  var acc = accEl ? accEl.value : 'all';
+  var accRegion = acc !== 'all' ? shortName(acc).toLowerCase() : null;
+  var unscoped = !rmcSites && !accRegion;
+  allMetaCampaigns.forEach(function(c) {
+    if (q && !c.name.toLowerCase().includes(q)) return;
+    if (!unscoped) {
+      // national campaigns only count when no Region / RMC / Franchise Partner filter is on
+      var hit = c.sites.some(function(sid) {
+        if (rmcSites && rmcSites.indexOf(sid) === -1) return false;
+        if (accRegion && metaRegionOf(sid).toLowerCase() !== accRegion) return false;
+        return true;
+      });
+      if (!hit) return;
+    }
+    var opt = document.createElement('option');
+    opt.value = c.name; opt.textContent = c.name;
+    if (selected.indexOf(c.name) !== -1) opt.selected = true;
+    sel.appendChild(opt);
+  });
+}
+
+function getSelectedMetaCampaigns() {
+  var sel = document.getElementById('filterMetaCampaign');
+  if (!sel) return [];
+  return Array.from(sel.selectedOptions).map(function(o) { return o.value; });
+}
+
+// Each campaign filter only narrows its own channel; hide the one the Channel filter rules out.
+function syncCampaignGroups() {
+  var ch = getChannel();
+  var g = document.getElementById('campGroupGoogle'), m = document.getElementById('campGroupMeta');
+  if (g) g.style.display = ch === 'meta' ? 'none' : '';
+  if (m) m.style.display = ch === 'google' ? 'none' : '';
+}
+
 function getSelectedCampaigns() {
   var sel = document.getElementById('filterCampaign');
   if (!sel) return [];
@@ -1659,7 +1738,7 @@ function initDashboard() {
   allCampaigns = Object.keys(campaignSet).sort();
   buildCampaignOptions('');
 
-  ['filterFrom','filterTo','filterCampaign','filterChannel'].forEach(function(id) {
+  ['filterFrom','filterTo','filterCampaign','filterMetaCampaign','filterChannel'].forEach(function(id) {
     document.getElementById(id).addEventListener('change', applyFilters);
   });
 
@@ -1667,6 +1746,8 @@ function initDashboard() {
   document.getElementById('filterAccount').addEventListener('change', function() {
     document.getElementById('campaignSearch').value = '';
     buildCampaignOptions('');
+    document.getElementById('metaCampaignSearch').value = '';
+    buildMetaCampaignOptions('');
     applyFilters();
   });
 
@@ -1676,6 +1757,8 @@ function initDashboard() {
     populateFPOptions();
     document.getElementById('campaignSearch').value = '';
     buildCampaignOptions('');
+    document.getElementById('metaCampaignSearch').value = '';
+    buildMetaCampaignOptions('');
     applyFilters();
   });
 
@@ -1683,11 +1766,16 @@ function initDashboard() {
   document.getElementById('filterFP').addEventListener('change', function() {
     document.getElementById('campaignSearch').value = '';
     buildCampaignOptions('');
+    document.getElementById('metaCampaignSearch').value = '';
+    buildMetaCampaignOptions('');
     applyFilters();
   });
 
   document.getElementById('campaignSearch').addEventListener('input', function() {
     buildCampaignOptions(this.value);
+  });
+  document.getElementById('metaCampaignSearch').addEventListener('input', function() {
+    buildMetaCampaignOptions(this.value);
   });
 
   document.getElementById('dataStatus').textContent =
@@ -2264,6 +2352,7 @@ function loadMetaData() {
           alloc:  (r['Allocation'] || '').trim(),
           campId: (r['Campaign ID'] || '').trim(),
           camp:   (r['Campaign Name'] || '').trim(),
+          campClean: cleanMetaCampaignName((r['Campaign Name'] || '').trim()),
           jira:   (r['Jira Task'] || '').trim(),
           spend:  paceNum(r['Spend']) || 0,
           imps:   paceNum(r['Impressions']) || 0,
@@ -2274,6 +2363,8 @@ function loadMetaData() {
         if (pulled > metaPulledAt) metaPulledAt = pulled;
         if (isSite) metaData.push(row); else metaNational.push(row);
       });
+      indexMetaCampaigns();
+      buildMetaCampaignOptions(document.getElementById('metaCampaignSearch').value);
       if (metaData.length || metaNational.length) {
         document.getElementById('metaCard').style.display = 'block';
         renderMetaTable();
@@ -2322,6 +2413,8 @@ function renderMetaTable() {
   var to = toEl && toEl.value ? norm(toEl.value) : '';
   var accRegion = acc !== 'all' ? shortName(acc).toLowerCase() : null;
   var rmcSites = getScopeSites();
+  var metaCamps = getSelectedMetaCampaigns();
+  function campOk(r) { return !metaCamps.length || metaCamps.indexOf(r.campClean) !== -1; }
 
   // Region lookups once per render
   var regionCache = {};
@@ -2335,6 +2428,7 @@ function renderMetaTable() {
   var by = {};
   metaData.forEach(function(r) {
     if (!inMonths(r)) return;
+    if (!campOk(r)) return;
     if (rmcSites && rmcSites.indexOf(r.siteId) === -1) return;
     var region = regionOf(r.siteId);
     if (accRegion && region.toLowerCase() !== accRegion) return;
@@ -2438,6 +2532,7 @@ function renderMetaTable() {
   var nat = {};
   metaNational.forEach(function(r) {
     if (!inMonths(r)) return;
+    if (!campOk(r)) return;
     var k = r.campId || r.camp;
     var a = nat[k] || (nat[k] = { camp: r.camp, jira: r.jira, spend: 0, imps: 0, clicks: 0 });
     a.spend += r.spend; a.imps += r.imps; a.clicks += r.clicks;
@@ -2501,10 +2596,10 @@ function getChannel() {
 
 function channelAgg() {
   var ch = getChannel();
-  var campsSel = getSelectedCampaigns().length > 0;
+  var gCamps = getSelectedCampaigns(), mCamps = getSelectedMetaCampaigns();
   var metaLoaded = metaData.length > 0 || metaNational.length > 0;
   var useG = ch !== 'meta';
-  var useM = ch !== 'google' && !campsSel && metaLoaded;
+  var useM = ch !== 'google' && metaLoaded;
   var from = norm(document.getElementById('filterFrom').value);
   var to = norm(document.getElementById('filterTo').value);
   var accSel = document.getElementById('filterAccount').value;
@@ -2513,8 +2608,8 @@ function channelAgg() {
   var unscoped = !rmcSites && !accRegion;
   var out = {
     ch: ch, useG: useG, useM: useM, unscoped: unscoped,
-    campsExcludedMeta: ch !== 'google' && campsSel,
-    metaMissing: ch !== 'google' && !campsSel && !metaLoaded,
+    gCampN: useG ? gCamps.length : 0, mCampN: useM ? mCamps.length : 0,
+    metaMissing: ch !== 'google' && !metaLoaded,
     g: { spend: 0, imps: 0, clicks: 0, sv: 0 }, m: { spend: 0, imps: 0, clicks: 0, fmf: 0 },
     months: {}, sites: {}, gOther: 0, mNational: 0
   };
@@ -2542,8 +2637,9 @@ function channelAgg() {
       return regionCache[sid];
     };
     var inM = function(r) { return (!from || r.month >= from) && (!to || r.month <= to); };
+    var mOk = function(r) { return !mCamps.length || mCamps.indexOf(r.campClean) !== -1; };
     metaData.forEach(function(r) {
-      if (!inM(r)) return;
+      if (!inM(r) || !mOk(r)) return;
       if (rmcSites && rmcSites.indexOf(r.siteId) === -1) return;
       var region = regionOf(r.siteId);
       if (accRegion && region.toLowerCase() !== accRegion) return;
@@ -2554,7 +2650,7 @@ function channelAgg() {
     });
     if (unscoped) {
       metaNational.forEach(function(r) {
-        if (!inM(r)) return;
+        if (!inM(r) || !mOk(r)) return;
         out.m.spend += r.spend; out.m.imps += r.imps; out.m.clicks += r.clicks;
         out.m.fmf += r.fmf;
         var mn = mon(r.month); mn.m += r.spend; mn.mi += r.imps; mn.mc += r.clicks; mn.mf += r.fmf;
@@ -2623,7 +2719,6 @@ function renderComboCard(a) {
   if (a.ch !== 'google') {
     var fVal = '&mdash;', fSub, cVal = '&mdash;', cSub;
     if (!metaHasFmf) { fSub = 'Not connected yet'; cSub = 'Not connected yet'; }
-    else if (a.campsExcludedMeta) { fSub = 'Left out by the Campaign filter'; cSub = fSub; }
     else if (!a.useM) { fSub = 'Meta data unavailable'; cSub = fSub; }
     else {
       fVal = numFmt(Math.round(a.m.fmf));
@@ -2693,11 +2788,20 @@ function renderComboCard(a) {
   var notes = [];
   if ((comboMetric === 'fmf' || comboMetric === 'cpf') && !metaHasFmf) notes.push('FMF Claims for Meta aren&rsquo;t connected yet, so this chart is empty. It will fill in once the Meta feed includes an &ldquo;FMF Claims&rdquo; column.');
   if (a.metaMissing) notes.push('Meta data isn&rsquo;t available right now, so only Google Ads is shown.');
-  if (a.campsExcludedMeta) notes.push('A Campaign filter is on. It applies to Google Ads only, so Meta is left out.');
   if (a.useM && !a.unscoped) notes.push('National Meta campaigns are left out while a Region, RMC or Franchise Partner filter is on.');
   if (a.ch !== 'meta') notes.push('Store visits and cost per store visit are Google Ads only (Meta has no store-visit signal), so they are not blended here &mdash; see the Google Ads section below.');
   else notes.push('Meta has no store-visit signal, so store visits and cost per store visit are not shown for this channel.');
   document.getElementById('comboNote').innerHTML = notes.join(' ');
+
+  // In All Channels each campaign filter narrows only its own channel, so flag which side is narrowed
+  var chips = '';
+  if (a.useG && a.useM && (a.gCampN || a.mCampN)) {
+    if (a.gCampN) chips += '<span class="filter-chip g">Google Ads: ' + a.gCampN + ' campaign' + (a.gCampN > 1 ? 's' : '') + ' selected</span>';
+    else chips += '<span class="filter-chip">Google Ads: all campaigns</span>';
+    if (a.mCampN) chips += '<span class="filter-chip m">Meta Ads: ' + a.mCampN + ' campaign' + (a.mCampN > 1 ? 's' : '') + ' selected</span>';
+    else chips += '<span class="filter-chip">Meta Ads: all campaigns</span>';
+  }
+  document.getElementById('comboChips').innerHTML = chips;
 }
 
 function sortSiteSpendBy(col) {
@@ -2780,6 +2884,7 @@ function renderSiteSpend(a) {
    FILTERS
 ================================================================ */
 function applyFilters() {
+  syncCampaignGroups();
   var acc      = document.getElementById('filterAccount').value;
   var from     = document.getElementById('filterFrom').value;
   var to       = document.getElementById('filterTo').value;
@@ -2820,8 +2925,12 @@ function resetFilters() {
   var toSel = document.getElementById('filterTo');
   toSel.selectedIndex = toSel.options.length - 1;
   // Clear campaign selection and search
+  document.getElementById('filterCampaign').selectedIndex = -1;
+  document.getElementById('filterMetaCampaign').selectedIndex = -1;
   document.getElementById('campaignSearch').value = '';
   buildCampaignOptions('');
+  document.getElementById('metaCampaignSearch').value = '';
+  buildMetaCampaignOptions('');
   applyFilters();
 }
 
@@ -3128,7 +3237,9 @@ function scopeLabel(opts) {
   else if (campEl && campEl.options) {
     for (var i = 0; i < campEl.options.length; i++) if (campEl.options[i].selected) nSel++;
   }
-  if (nSel > 0) parts.push(nSel + ' campaign' + (nSel > 1 ? 's' : ''));
+  if (nSel > 0) parts.push(nSel + ' Google Ads campaign' + (nSel > 1 ? 's' : ''));
+  var nMeta = getSelectedMetaCampaigns().length;
+  if (nMeta > 0) parts.push(nMeta + ' Meta Ads campaign' + (nMeta > 1 ? 's' : ''));
   return parts.join(' · ');
 }
 
@@ -4090,6 +4201,7 @@ function generateSummary() {
   if (acc !== 'all') ctx.push(shortName(acc) + ' Region');
   if (selCamps.length === 1) ctx.push(cleanCampaignName(selCamps[0]));
   else if (selCamps.length > 1) ctx.push(selCamps.length + ' campaigns selected');
+  if (getSelectedMetaCampaigns().length) ctx.push(getSelectedMetaCampaigns().length + ' Meta campaign' + (getSelectedMetaCampaigns().length > 1 ? 's' : '') + ' (Meta not in this summary)');
   if (!ctx.length) ctx.push('All Data');
   var fl = monthLabel(from), tl = monthLabel(to);
   ctx.push(fl === tl ? fl : fl + '–' + tl);
@@ -4472,7 +4584,9 @@ function filterSummaryText() {
   parts.push('RMC: ' + (rmc === 'all' ? 'All' : rmc));
   if (getFPValue() !== 'all') parts.push('Franchise Partner: ' + getFPValue());
   if (from || to) parts.push('Months: ' + (from || '') + (from && to && from !== to ? ' to ' + to : ''));
-  if (camps.length) parts.push(camps.length + ' campaign' + (camps.length > 1 ? 's' : '') + ' selected');
+  if (camps.length) parts.push(camps.length + ' Google Ads campaign' + (camps.length > 1 ? 's' : '') + ' selected');
+  var mcamps = getSelectedMetaCampaigns();
+  if (mcamps.length) parts.push(mcamps.length + ' Meta Ads campaign' + (mcamps.length > 1 ? 's' : '') + ' selected');
   return parts.join('  ·  ');
 }
 
