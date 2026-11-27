@@ -575,18 +575,26 @@
 
 
     /* ── SECTION TABS ────────────────────────────────── */
-    .tab-bar {
-      display: flex;
-      gap: 6px;
+    .tab-stack {
       margin: -8px 0 20px;
-      padding: 8px 0;
       background: #f5f5f5;
       position: sticky;
       top: 64px;
       z-index: 90;
+    }
+    .tab-bar, .sub-tab-bar {
+      display: flex;
+      gap: 6px;
+      padding: 8px 0;
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
     }
+    .sub-tab-bar { padding: 0 0 8px 14px; margin-left: 6px; border-left: 3px solid var(--red); }
+    .sub-tab-bar .tab-btn { font-size: 12px; padding: 6px 14px; }
+    .sub-tab-bar .tab-btn.active { background: var(--dark-red); border-color: var(--dark-red); }
+    .google-note { display: none; background:#fff; border:1px dashed var(--mid-gray); border-radius:10px; padding:18px 20px; color:var(--text-gray); font-size:14px; margin-bottom:16px; }
+    .tab-panel.chan-off > :not(.google-note) { display: none !important; }
+    .tab-panel.chan-off > .google-note { display: block; }
     .tab-btn {
       font-family: 'Poppins', sans-serif;
       font-size: 13px;
@@ -627,7 +635,7 @@
       @page { size: letter landscape; margin: 0.5in; }
       * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       body { background: white; }
-      header, .filters-bar, .tab-bar, .chat-card, .tab-empty, .expand-wrap,
+      header, .filters-bar, .tab-stack, .tab-bar, .sub-tab-bar, .chat-card, .tab-empty, .expand-wrap,
       .table-search, .pace-controls, .summary-dismiss, #summaryCard { display: none !important; }
       .container { max-width: none; padding: 0; }
       #printHeader { display: block; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 3px solid var(--red); }
@@ -942,12 +950,17 @@
     </div>
 
     <!-- SECTION TABS -->
+    <div class="tab-stack">
     <div class="tab-bar" id="tabBar" role="tablist" aria-label="Dashboard sections">
       <button class="tab-btn active" role="tab" id="tabBtn-overview" data-tab="overview" aria-selected="true" onclick="showTab('overview')">Digital Overview</button>
-      <button class="tab-btn" role="tab" id="tabBtn-google" data-tab="google" aria-selected="false" onclick="showTab('google')">Google Ads</button>
-      <button class="tab-btn" role="tab" id="tabBtn-recommended" data-tab="recommended" aria-selected="false" onclick="showTab('recommended')">Recommended Spend</button>
-      <button class="tab-btn" role="tab" id="tabBtn-budget" data-tab="budget" aria-selected="false" onclick="showTab('budget')">Budget Tracking</button>
-      <button class="tab-btn" role="tab" id="tabBtn-meta" data-tab="meta" aria-selected="false" onclick="showTab('meta')">Meta</button>
+      <button class="tab-btn" role="tab" id="tabBtn-google" data-tab="google" aria-selected="false" onclick="showGroup('google')">Google Ads</button>
+      <button class="tab-btn" role="tab" id="tabBtn-meta" data-tab="meta" aria-selected="false" onclick="showGroup('meta')">Meta</button>
+    </div>
+    <div class="sub-tab-bar" id="subTabBar" role="tablist" aria-label="Google Ads sections" style="display:none">
+      <button class="tab-btn active" role="tab" id="subBtn-google" aria-selected="true" onclick="showTab('google')">Summary</button>
+      <button class="tab-btn" role="tab" id="subBtn-recommended" aria-selected="false" onclick="showTab('recommended')">Recommended Spend</button>
+      <button class="tab-btn" role="tab" id="subBtn-budget" aria-selected="false" onclick="showTab('budget')">Budget Tracking</button>
+    </div>
     </div>
 
     <!-- TAB: OVERVIEW -->
@@ -1008,7 +1021,7 @@
     <!-- TAB: GOOGLE ADS -->
     <div class="tab-panel" id="tab-google" data-tab="google" role="tabpanel">
 
-    <div class="channel-note" id="googleTabNote" style="display:none">Channel is set to Meta, so there is no Google Ads data to show. Change Channel to &ldquo;Google Ads + Meta&rdquo; or &ldquo;Google Ads&rdquo; to see it.</div>
+    <div class="google-note">Channel is set to Meta, so there is no Google Ads data to show. Change Channel to &ldquo;Google Ads + Meta&rdquo; or &ldquo;Google Ads&rdquo; to see it.</div>
 
     <div class="channel-label" data-channel="google">Google Ads</div>
 
@@ -1095,6 +1108,8 @@
     <!-- TAB: RECOMMENDED SPEND -->
     <div class="tab-panel" id="tab-recommended" data-tab="recommended" role="tabpanel">
 
+    <div class="google-note">Channel is set to Meta, so there is no Google Ads data to show. Change Channel to &ldquo;Google Ads + Meta&rdquo; or &ldquo;Google Ads&rdquo; to see it.</div>
+
     <!-- BUDGET SIMULATION — 28-DAY AVG OPPORTUNITY TABLE -->
     <div class="table-card" id="simCard" style="display:none">
       <div class="table-header-row">
@@ -1166,6 +1181,8 @@
 
     <!-- TAB: BUDGET TRACKING -->
     <div class="tab-panel" id="tab-budget" data-tab="budget" role="tabpanel">
+
+    <div class="google-note">Channel is set to Meta, so there is no Google Ads data to show. Change Channel to &ldquo;Google Ads + Meta&rdquo; or &ldquo;Google Ads&rdquo; to see it.</div>
 
     <!-- BUDGET PACING — CURRENT VS NEEDED DAILY SPEND -->
     <div class="table-card" id="paceCard" style="display:none">
@@ -2546,7 +2563,7 @@ function renderChannelViews() {
   var hideG = a.ch === 'meta';
   var gEls = document.querySelectorAll('[data-channel="google"]');
   for (var i = 0; i < gEls.length; i++) gEls[i].classList.toggle('chan-hidden', hideG);
-  var gn = document.getElementById('googleTabNote'); if (gn) gn.style.display = hideG ? 'block' : 'none';
+  ['google','recommended','budget'].forEach(function(id) { var pn = document.getElementById('tab-' + id); if (pn) pn.classList.toggle('chan-off', hideG); });
   renderComboCard(a);
   renderSiteSpend(a);
   setTimeout(function() {
@@ -4340,12 +4357,20 @@ renderSeasonCard();
 var TAB_IDS = ['overview', 'google', 'recommended', 'budget', 'meta'];
 var TAB_TITLES = {
   overview: 'Overview (Google Ads + Meta)',
-  google: 'Google Ads',
-  recommended: 'Recommended Additional Spend',
-  budget: 'Budget Tracking',
+  google: 'Google Ads — Summary',
+  recommended: 'Google Ads — Recommended Additional Spend',
+  budget: 'Google Ads — Budget Tracking',
   meta: 'Meta (Facebook & Instagram)'
 };
 var activeTab = 'overview';
+// top-level tabs and the views (sub-tabs) each one holds
+var TAB_GROUPS = { overview: ['overview'], google: ['google', 'recommended', 'budget'], meta: ['meta'] };
+var lastSub = { overview: 'overview', google: 'google', meta: 'meta' };
+function groupOf(view) {
+  for (var g in TAB_GROUPS) if (TAB_GROUPS[g].indexOf(view) !== -1) return g;
+  return 'overview';
+}
+function showGroup(g) { showTab(lastSub[g] || TAB_GROUPS[g][0]); }
 
 function updateTabEmpty() {
   TAB_IDS.forEach(function(id) {
@@ -4368,11 +4393,27 @@ function showTab(id, noHash) {
   activeTab = id;
   TAB_IDS.forEach(function(t) {
     var panel = document.getElementById('tab-' + t);
-    var btn = document.getElementById('tabBtn-' + t);
     var on = t === id;
     if (panel) panel.classList.toggle('active', on);
-    if (btn) { btn.classList.toggle('active', on); btn.setAttribute('aria-selected', on ? 'true' : 'false'); }
+    var sb = document.getElementById('subBtn-' + t);
+    if (sb) { sb.classList.toggle('active', on); sb.setAttribute('aria-selected', on ? 'true' : 'false'); }
   });
+  var grp = groupOf(id);
+  lastSub[grp] = id;
+  Object.keys(TAB_GROUPS).forEach(function(g) {
+    var btn = document.getElementById('tabBtn-' + g);
+    if (btn) { btn.classList.toggle('active', g === grp); btn.setAttribute('aria-selected', g === grp ? 'true' : 'false'); }
+  });
+  var subBar = document.getElementById('subTabBar');
+  if (subBar) {
+    var subs = TAB_GROUPS[grp];
+    subBar.style.display = subs.length > 1 ? 'flex' : 'none';
+    ['google', 'recommended', 'budget'].forEach(function(v) {
+      var b = document.getElementById('subBtn-' + v);
+      if (b) b.style.display = subs.indexOf(v) !== -1 ? '' : 'none';
+    });
+    subBar.setAttribute('aria-label', (grp === 'google' ? 'Google Ads' : 'Section') + ' sections');
+  }
   if (!noHash) {
     try { history.replaceState(null, '', id === 'overview' ? location.pathname + location.search : '#' + id); } catch (e) {}
   }
