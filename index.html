@@ -272,6 +272,7 @@
     .kpi-card.selectable { cursor: pointer; }
     .kpi-card.selectable:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
     .kpi-card.selected { box-shadow: 0 0 0 2px var(--red), var(--shadow); }
+    .channel-note { background:#fff; border:1px dashed var(--border, #ddd); border-radius:10px; padding:18px 20px; color:var(--text-gray); font-size:14px; margin-bottom:16px; }
     .channel-label {
       font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
       color: var(--text-gray); margin: 4px 0 10px;
@@ -942,7 +943,8 @@
 
     <!-- SECTION TABS -->
     <div class="tab-bar" id="tabBar" role="tablist" aria-label="Dashboard sections">
-      <button class="tab-btn active" role="tab" id="tabBtn-overview" data-tab="overview" aria-selected="true" onclick="showTab('overview')">Overview</button>
+      <button class="tab-btn active" role="tab" id="tabBtn-overview" data-tab="overview" aria-selected="true" onclick="showTab('overview')">Digital Overview</button>
+      <button class="tab-btn" role="tab" id="tabBtn-google" data-tab="google" aria-selected="false" onclick="showTab('google')">Google Ads</button>
       <button class="tab-btn" role="tab" id="tabBtn-recommended" data-tab="recommended" aria-selected="false" onclick="showTab('recommended')">Recommended Spend</button>
       <button class="tab-btn" role="tab" id="tabBtn-budget" data-tab="budget" aria-selected="false" onclick="showTab('budget')">Budget Tracking</button>
       <button class="tab-btn" role="tab" id="tabBtn-meta" data-tab="meta" aria-selected="false" onclick="showTab('meta')">Meta</button>
@@ -1001,6 +1003,45 @@
       <div class="sim-note" id="siteSpendNote"></div>
     </div>
 
+    <!-- CHAT -->
+    <div class="chat-card" style="margin-bottom:24px;">
+      <div class="chat-header">
+        <div class="chat-header-icon">💬</div>
+        <div class="chat-header-info">
+          <h3>Ask About Your Data</h3>
+          <p>Ask about performance, benchmarks, seasonality, active tests, RMC assignments, and more</p>
+        </div>
+      </div>
+      <div class="chat-messages" id="chatMessages">
+        <div class="msg bot">Hi! Ask me anything about your Google Ads data — store visits, spend, account comparisons, monthly trends, or cost efficiency.</div>
+      </div>
+      <div class="chat-suggestions">
+        <span class="suggestion-chip" onclick="askChip(this)">Give me a full summary</span>
+        <span class="suggestion-chip" onclick="askChip(this)">Which sites need attention?</span>
+        <span class="suggestion-chip" onclick="askChip(this)">Which sites have improved recently?</span>
+        <span class="suggestion-chip" onclick="askChip(this)">What times of year are the most and least efficient?</span>
+        <span class="suggestion-chip" onclick="askChip(this)">What is the outlook for Cost per Store Visit over the next 3 months?</span>
+        <span class="suggestion-chip" onclick="askChip(this)">How do the regions compare?</span>
+        <span class="suggestion-chip" onclick="askChip(this)">How long does a new site take to ramp up?</span>
+        <span class="suggestion-chip" onclick="askChip(this)">Why are visits low in winter?</span>
+        <span class="suggestion-chip" onclick="askChip(this)">What Cost per Store Visit should we be targeting?</span>
+        <span class="suggestion-chip" onclick="askChip(this)">What's our best Cost per Store Visit on record?</span>
+      </div>
+      <div class="chat-input-row">
+        <input type="text" class="chat-input" id="chatInput"
+          placeholder="Ask a question about your campaign data…"
+          onkeydown="if(event.key==='Enter') sendChat()">
+        <button class="chat-send" onclick="sendChat()">Ask</button>
+      </div>
+    </div>
+
+    </div><!-- /tab-overview -->
+
+    <!-- TAB: GOOGLE ADS -->
+    <div class="tab-panel" id="tab-google" data-tab="google" role="tabpanel">
+
+    <div class="channel-note" id="googleTabNote" style="display:none">Channel is set to Meta, so there is no Google Ads data to show. Change Channel to &ldquo;Google Ads + Meta&rdquo; or &ldquo;Google Ads&rdquo; to see it.</div>
+
     <div class="channel-label" data-channel="google">Google Ads</div>
 
     <!-- KPI CARDS -->
@@ -1055,38 +1096,6 @@
     </div>
 
 
-    <!-- CHAT -->
-    <div class="chat-card" style="margin-bottom:24px;">
-      <div class="chat-header">
-        <div class="chat-header-icon">💬</div>
-        <div class="chat-header-info">
-          <h3>Ask About Your Data</h3>
-          <p>Ask about performance, benchmarks, seasonality, active tests, RMC assignments, and more</p>
-        </div>
-      </div>
-      <div class="chat-messages" id="chatMessages">
-        <div class="msg bot">Hi! Ask me anything about your Google Ads data — store visits, spend, account comparisons, monthly trends, or cost efficiency.</div>
-      </div>
-      <div class="chat-suggestions">
-        <span class="suggestion-chip" onclick="askChip(this)">Give me a full summary</span>
-        <span class="suggestion-chip" onclick="askChip(this)">Which sites need attention?</span>
-        <span class="suggestion-chip" onclick="askChip(this)">Which sites have improved recently?</span>
-        <span class="suggestion-chip" onclick="askChip(this)">What times of year are the most and least efficient?</span>
-        <span class="suggestion-chip" onclick="askChip(this)">What is the outlook for Cost per Store Visit over the next 3 months?</span>
-        <span class="suggestion-chip" onclick="askChip(this)">How do the regions compare?</span>
-        <span class="suggestion-chip" onclick="askChip(this)">How long does a new site take to ramp up?</span>
-        <span class="suggestion-chip" onclick="askChip(this)">Why are visits low in winter?</span>
-        <span class="suggestion-chip" onclick="askChip(this)">What Cost per Store Visit should we be targeting?</span>
-        <span class="suggestion-chip" onclick="askChip(this)">What's our best Cost per Store Visit on record?</span>
-      </div>
-      <div class="chat-input-row">
-        <input type="text" class="chat-input" id="chatInput"
-          placeholder="Ask a question about your campaign data…"
-          onkeydown="if(event.key==='Enter') sendChat()">
-        <button class="chat-send" onclick="sendChat()">Ask</button>
-      </div>
-    </div>
-
     <!-- DATA TABLE -->
     <div class="table-card" data-channel="google">
       <div class="table-header-row">
@@ -1113,7 +1122,7 @@
       <div class="expand-wrap" id="tableExpandWrap"></div>
     </div>
 
-    </div><!-- /tab-overview -->
+    </div><!-- /tab-google -->
 
     <!-- TAB: RECOMMENDED SPEND -->
     <div class="tab-panel" id="tab-recommended" data-tab="recommended" role="tabpanel">
@@ -2535,6 +2544,7 @@ function renderChannelViews() {
   var hideG = a.ch === 'meta';
   var gEls = document.querySelectorAll('[data-channel="google"]');
   for (var i = 0; i < gEls.length; i++) gEls[i].classList.toggle('chan-hidden', hideG);
+  var gn = document.getElementById('googleTabNote'); if (gn) gn.style.display = hideG ? 'block' : 'none';
   renderComboCard(a);
   renderSiteSpend(a);
   setTimeout(function() {
@@ -4325,9 +4335,10 @@ function renderSeasonCard() {
 }
 renderSeasonCard();
 
-var TAB_IDS = ['overview', 'recommended', 'budget', 'meta'];
+var TAB_IDS = ['overview', 'google', 'recommended', 'budget', 'meta'];
 var TAB_TITLES = {
-  overview: 'Overview',
+  overview: 'Overview (Google Ads + Meta)',
+  google: 'Google Ads',
   recommended: 'Recommended Additional Spend',
   budget: 'Budget Tracking',
   meta: 'Meta (Facebook & Instagram)'
@@ -4365,7 +4376,7 @@ function showTab(id, noHash) {
   }
   updateTabEmpty();
   // charts sized while hidden need a nudge when their tab comes back
-  if (id === 'overview') {
+  if (id === 'overview' || id === 'google') {
     Object.keys(charts).forEach(function(k) { try { charts[k].resize(); } catch (e) {} });
   }
 }
@@ -4424,15 +4435,16 @@ function downloadPDF() {
   };
 
   // show every row of the tables on the tab being printed
-  if (activeTab === 'overview') { tableExpanded = true; siteSpendExpanded = true; }
+  if (activeTab === 'overview') { siteSpendExpanded = true; }
+  if (activeTab === 'google') { tableExpanded = true; }
   if (activeTab === 'recommended') simExpanded = true;
   if (activeTab === 'budget') paceExpanded = true;
   if (activeTab === 'meta') metaExpanded = true;
   renderTable(); renderSimTable(); renderPaceTable(); renderMetaTable(); renderChannelViews();
 
   // charts -> images
-  if (activeTab === 'overview') {
-    var canvases = document.querySelectorAll('#tab-overview .chart-container canvas');
+  if (activeTab === 'overview' || activeTab === 'google') {
+    var canvases = document.querySelectorAll('#tab-' + activeTab + ' .chart-container canvas');
     for (var i = 0; i < canvases.length; i++) {
       try {
         var im = document.createElement('img');
