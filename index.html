@@ -2064,6 +2064,7 @@ function renderSimTable() {
    Needed Daily Spend = (Total Budget - Spend To Date) / Days Left.
 ================================================================ */
 var PACE_CSV_URL = 'https://docs.google.com/spreadsheets/d/1qec_c9vZUX0XexyWEa4yAAn_4bWSaX4KUAjlpnUR7N8/gviz/tq?tqx=out:csv&headers=1&sheet=Budget+Tracker+Feed';
+var PACE_BAND = 5;     // a site is Under / Over when its projected month-end is more than this many % below / above its budget
 var paceData = [];
 var paceAsOf = '';
 var paceExpanded = false;
@@ -2076,6 +2077,15 @@ function paceNum(v) {
   if (s === '') return null;
   var n = parseFloat(s);
   return isNaN(n) ? null : n;
+}
+
+// Under / Over / On track from the projected % of budget, using the dashboard's own band
+// (the sheet's Status column uses 90-110%). Falls back to the sheet's value if the % is missing.
+function paceStatus(projPct, sheetStatus) {
+  if (projPct === null || projPct === undefined) return sheetStatus;
+  if (projPct < 100 - PACE_BAND - 1e-9) return 'Under';
+  if (projPct > 100 + PACE_BAND + 1e-9) return 'Over';
+  return 'On track';
 }
 
 function loadPaceData() {
@@ -2108,7 +2118,8 @@ function loadPaceData() {
           gapAbs: gap === null ? null : Math.abs(gap),
           proj:   paceNum(r['Projected Month-End']),
           projPct: paceNum(r['Projected % of Budget']),
-          status: (r['Status'] || '').trim(),
+          sheetStatus: (r['Status'] || '').trim(),
+          status: paceStatus(paceNum(r['Projected % of Budget']), (r['Status'] || '').trim()),
           daysLeft: paceNum(r['Days Left']),
           asOf:   (r['As Of'] || '').trim()
         };
@@ -2209,13 +2220,13 @@ function renderPaceTable() {
     var gapTxt = '&mdash;', gapCls = '';
     if (r.gap !== null) {
       gapTxt = (r.gap > 0 ? '+' : r.gap < 0 ? '&minus;' : '') + '$' + fmt$(Math.abs(r.gap));
-      // colored only when the projection is outside 90%-110% of budget (the Status rule)
+      // colored only when the projection is outside the +/-5% band (the Status rule)
       if (r.status === 'Over') gapCls = ' pace-gap-high';
       else if (r.status === 'Under') gapCls = ' pace-gap-low';
     }
     var gapTitle = '';
-    if (gapCls === ' pace-gap-high') gapTitle = 'Projected to finish above 110% of budget: the daily budget is above what is needed';
-    else if (gapCls === ' pace-gap-low') gapTitle = 'Projected to finish below 90% of budget: the daily budget is below what is needed';
+    if (gapCls === ' pace-gap-high') gapTitle = 'Projected to finish more than ' + PACE_BAND + '% above budget: the daily budget is above what is needed';
+    else if (gapCls === ' pace-gap-low') gapTitle = 'Projected to finish more than ' + PACE_BAND + '% below budget: the daily budget is below what is needed';
     var badge = r.status === 'On track' ? 'pace-ok' : r.status === 'Under' ? 'pace-under' : r.status === 'Over' ? 'pace-over' : 'pace-na';
     html += '<tr>' +
       '<td>' + esc(r.siteId) + '</td>' +
@@ -2285,8 +2296,8 @@ function renderPaceTable() {
   document.getElementById('paceNote').innerHTML =
     '<strong>Needed Daily Spend</strong> = (Total Budget &minus; Spend To Date) &divide; Days Left, using Google Ads spend through yesterday. ' +
     '<strong>Daily Gap</strong> is Current Daily Budget minus Needed Daily Spend: a plus means the daily budget is higher than needed to finish the month on plan, ' +
-    'a minus means it is lower. The gap is colored only when a site is projected outside 90%&ndash;110% of budget (the same rule as Status), and rows are sorted with the biggest gaps first. ' +
-    '<strong>Status</strong> compares projected month-end spend to the total budget: Under below 90%, Over above 110%. ' +
+    'a minus means it is lower. The gap is colored only when a site is projected outside &plusmn;' + PACE_BAND + '% of budget (the same rule as Status), and rows are sorted with the biggest gaps first. ' +
+    '<strong>Status</strong> compares projected month-end spend to the total budget: Under below ' + (100 - PACE_BAND) + '%, Over above ' + (100 + PACE_BAND) + '%. ' +
     '<strong>Off pace</strong> counts the sites whose Status is Under or Over. ' +
     'Google can spend up to 2&times; a campaign&rsquo;s daily budget on any single day, so month-end spend is capped at roughly 30.4&times; the daily budget rather than being exact each day. ' +
     'This table is rewritten each morning' + (paceAsOf ? ' (last update ' + esc(simDateLabel(paceAsOf)) + ')' : '') + ', so budget changes made during the day appear the next morning.';
