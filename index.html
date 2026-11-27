@@ -1136,8 +1136,7 @@
             <th onclick="sortSimBy('siteId')">Site ID</th>
             <th onclick="sortSimBy('region')">Region</th>
             <th onclick="sortSimBy('addl')" style="text-align:right">Rec. Monthly Addl. Spend</th>
-            <th onclick="sortSimBy('daily')" style="text-align:right">Rec. Total Daily Avg.</th>
-            <th onclick="sortSimBy('cur')" style="text-align:right" title="Today's campaign daily budget, from the Budget Pacing feed">Current Daily Budget</th>
+            <th onclick="sortSimBy('curMo')" style="text-align:right" title="This month's total budget for the site, from the Budget Pacing sheet">Current Monthly Budget</th>
             <th onclick="sortSimBy('prev')" style="text-align:right">Previous Rec. Addl. Spend</th>
             <th onclick="sortSimBy('changedOn')" style="text-align:right">Last Changed</th>
             <th class="est-col" onclick="sortSimBy('visits')" style="text-align:right">Est. Monthly Store Visits</th>
@@ -1872,7 +1871,7 @@ function loadSimData() {
       clearTimeout(simTimer);
       document.getElementById('simCard').style.display = 'block';
       document.getElementById('simBody').innerHTML =
-        '<tr><td colspan="9" style="padding:20px; color:var(--text-gray); line-height:1.7">' +
+        '<tr><td colspan="8" style="padding:20px; color:var(--text-gray); line-height:1.7">' +
         'Could not load budget simulation data (' + esc(e.message || 'network error') + ').<br>' +
         'The simulator sheet must be reachable cross-origin. If this persists, use ' +
         'File &rarr; Share &rarr; Publish to web on the &ldquo;LBF PMax Addl. Spend Rec. (' + SIM_LOOKBACK_DAYS + '-Day Avg)&rdquo; ' +
@@ -1949,7 +1948,7 @@ function renderSimTable() {
   paceData.forEach(function(p) { paceBySite[p.siteId] = p; });
   simData.forEach(function(r) {
     var p = paceBySite[r.siteId];
-    r.cur = (p && p.cur !== null) ? p.cur : null;
+    r.curMo = (p && p.total !== null) ? p.total : null;
   });
 
   var rows = simData.filter(function(r) {
@@ -1970,7 +1969,7 @@ function renderSimTable() {
 
   // Sort arrows — scoped to this table so the campaign table is untouched
   var simThs = document.querySelectorAll('#simTable thead th');
-  var order = ['siteId', 'region', 'addl', 'daily', 'cur', 'prev', 'changedOn', 'visits', 'cpv'];
+  var order = ['siteId', 'region', 'addl', 'curMo', 'prev', 'changedOn', 'visits', 'cpv'];
   for (var i = 0; i < simThs.length; i++) {
     simThs[i].classList.remove('sorted-asc', 'sorted-desc');
     if (order[i] === simSortCol) simThs[i].classList.add(simSortDir === 1 ? 'sorted-asc' : 'sorted-desc');
@@ -1983,7 +1982,7 @@ function renderSimTable() {
     if (r.addl !== null)   tAddl   += r.addl;
     if (r.visits !== null) tVisits += r.visits;
     if (r.daily !== null)  tDaily  += r.daily;
-    if (r.cur !== null)    tCur    += r.cur;
+    if (r.curMo !== null)  tCur    += r.curMo;
     if (r.addl === null)   blank++;
     if (r.visits !== null && r.visits >= SIM_CAP_TARGET) capped++;
   });
@@ -1995,8 +1994,7 @@ function renderSimTable() {
       '<td>' + esc(r.siteId) + '</td>' +
       '<td>' + esc(r.region) + '</td>' +
       '<td class="num highlight-val">' + (r.addl === null ? '&mdash;' : '$' + numFmt(r.addl)) + '</td>' +
-      '<td class="num">' + (r.daily === null ? '&mdash;' : '$' + r.daily.toFixed(2)) + '</td>' +
-      '<td class="num">' + (r.cur === null ? '&mdash;' : '$' + r.cur.toFixed(2)) + '</td>' +
+      '<td class="num">' + (r.curMo === null ? '&mdash;' : '$' + numFmt(Math.round(r.curMo))) + '</td>' +
       '<td class="num">' + (r.prev === null ? '&mdash;' : '$' + numFmt(r.prev)) + '</td>' +
       (r.changedOn
         ? '<td class="num" title="Recommendation changed ' + esc(r.changedOn) + '">' + esc(simDateLabel(r.changedOn)) + ' ' +
@@ -2010,14 +2008,13 @@ function renderSimTable() {
   var blendedCPV = tVisits > 0 ? (tDaily * SIM_DAYS_PER_MONTH) / tVisits : null;
 
   if (!rows.length) {
-    html = '<tr><td colspan="9" style="padding:20px; color:var(--text-gray)">No sites match the current filters.</td></tr>';
+    html = '<tr><td colspan="8" style="padding:20px; color:var(--text-gray)">No sites match the current filters.</td></tr>';
   } else {
     html += '<tr class="sim-total">' +
       '<td>Total</td><td>' + numFmt(rows.length) + ' sites</td>' +
 
       '<td class="num">$' + numFmt(tAddl) + '</td>' +
-      '<td class="num">$' + numFmt(Math.round(tDaily)) + '</td>' +
-      '<td class="num">' + (paceData.length ? '$' + numFmt(Math.round(tCur)) : '') + '</td>' +
+      '<td class="num" title="Sum for sites that have a monthly budget on file">' + (paceData.length ? '$' + numFmt(Math.round(tCur)) : '') + '</td>' +
       '<td></td><td></td>' +
       '<td class="num est-col">' + numFmt(tVisits) + '</td>' +
       '<td class="num est-col">' + (blendedCPV === null ? '&mdash;' : '$' + blendedCPV.toFixed(2)) + '</td>' +
@@ -2049,7 +2046,7 @@ function renderSimTable() {
       'estimated cost-per-visit figures fall well outside the usual $' + SIM_CPV_TARGET.toFixed(2) + ' cluster.';
   }
   if (paceData.length) {
-    note += ' &ldquo;Current Daily Budget&rdquo; is each site\'s campaign daily budget today (from the Budget Pacing data).';
+    note += ' &ldquo;Current Monthly Budget&rdquo; is each site\'s total budget for the current month, as listed in the Budget Pacing sheet.';
   }
   if (simHistLoaded) {
     note += ' &ldquo;Previous Rec.&rdquo; is the recommendation before its most recent change, and &ldquo;Last Changed&rdquo; shows when it changed and by how much; ' +
