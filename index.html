@@ -1136,7 +1136,7 @@
             <th onclick="sortSimBy('siteId')">Site ID</th>
             <th onclick="sortSimBy('region')">Region</th>
             <th onclick="sortSimBy('addl')" style="text-align:right">Rec. Monthly Addl. Spend</th>
-            <th onclick="sortSimBy('curMo')" style="text-align:right" title="This month's total budget for the site, from the Budget Pacing sheet">Current Monthly Budget</th>
+            <th onclick="sortSimBy('curMo')" style="text-align:right" title="This month's total budget for the site, from the Budget Pacing sheet">Current Month Budget</th>
             <th onclick="sortSimBy('prev')" style="text-align:right">Previous Rec. Addl. Spend</th>
             <th onclick="sortSimBy('changedOn')" style="text-align:right">Last Changed</th>
             <th class="est-col" onclick="sortSimBy('visits')" style="text-align:right">Est. Monthly Store Visits</th>
@@ -2046,7 +2046,7 @@ function renderSimTable() {
       'estimated cost-per-visit figures fall well outside the usual $' + SIM_CPV_TARGET.toFixed(2) + ' cluster.';
   }
   if (paceData.length) {
-    note += ' &ldquo;Current Monthly Budget&rdquo; is each site\'s total budget for the current month, as listed in the Budget Pacing sheet.';
+    note += ' &ldquo;Current Month Budget&rdquo; is each site\'s total budget for the current month, as listed in the Budget Pacing sheet.';
   }
   if (simHistLoaded) {
     note += ' &ldquo;Previous Rec.&rdquo; is the recommendation before its most recent change, and &ldquo;Last Changed&rdquo; shows when it changed and by how much; ' +
