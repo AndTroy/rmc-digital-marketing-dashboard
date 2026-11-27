@@ -1003,38 +1003,6 @@
       <div class="sim-note" id="siteSpendNote"></div>
     </div>
 
-    <!-- CHAT -->
-    <div class="chat-card" style="margin-bottom:24px;">
-      <div class="chat-header">
-        <div class="chat-header-icon">💬</div>
-        <div class="chat-header-info">
-          <h3>Ask About Your Data</h3>
-          <p>Ask about performance, benchmarks, seasonality, active tests, RMC assignments, and more</p>
-        </div>
-      </div>
-      <div class="chat-messages" id="chatMessages">
-        <div class="msg bot">Hi! Ask me anything about your Google Ads data — store visits, spend, account comparisons, monthly trends, or cost efficiency.</div>
-      </div>
-      <div class="chat-suggestions">
-        <span class="suggestion-chip" onclick="askChip(this)">Give me a full summary</span>
-        <span class="suggestion-chip" onclick="askChip(this)">Which sites need attention?</span>
-        <span class="suggestion-chip" onclick="askChip(this)">Which sites have improved recently?</span>
-        <span class="suggestion-chip" onclick="askChip(this)">What times of year are the most and least efficient?</span>
-        <span class="suggestion-chip" onclick="askChip(this)">What is the outlook for Cost per Store Visit over the next 3 months?</span>
-        <span class="suggestion-chip" onclick="askChip(this)">How do the regions compare?</span>
-        <span class="suggestion-chip" onclick="askChip(this)">How long does a new site take to ramp up?</span>
-        <span class="suggestion-chip" onclick="askChip(this)">Why are visits low in winter?</span>
-        <span class="suggestion-chip" onclick="askChip(this)">What Cost per Store Visit should we be targeting?</span>
-        <span class="suggestion-chip" onclick="askChip(this)">What's our best Cost per Store Visit on record?</span>
-      </div>
-      <div class="chat-input-row">
-        <input type="text" class="chat-input" id="chatInput"
-          placeholder="Ask a question about your campaign data…"
-          onkeydown="if(event.key==='Enter') sendChat()">
-        <button class="chat-send" onclick="sendChat()">Ask</button>
-      </div>
-    </div>
-
     </div><!-- /tab-overview -->
 
     <!-- TAB: GOOGLE ADS -->
@@ -1279,6 +1247,40 @@
 
     <div class="tab-empty" style="display:none">This section is still loading or isn't available right now. Try &ldquo;Refresh&rdquo; in a moment.</div>
     </div><!-- /tab-meta -->
+
+    <!-- CHAT (shared by every tab) -->
+    <div class="chat-card" style="margin-bottom:24px;">
+      <div class="chat-header">
+        <div class="chat-header-icon">💬</div>
+        <div class="chat-header-info">
+          <h3>Ask About Your Data</h3>
+          <p>Ask about performance, benchmarks, seasonality, active tests, RMC assignments, and more</p>
+          <p style="margin-top:2px">Answers use Google Ads data and the current filters, on every tab.</p>
+        </div>
+      </div>
+      <div class="chat-messages" id="chatMessages">
+        <div class="msg bot">Hi! Ask me anything about your Google Ads data — store visits, spend, account comparisons, monthly trends, or cost efficiency.</div>
+      </div>
+      <div class="chat-suggestions">
+        <span class="suggestion-chip" onclick="askChip(this)">Give me a full summary</span>
+        <span class="suggestion-chip" onclick="askChip(this)">Which sites need attention?</span>
+        <span class="suggestion-chip" onclick="askChip(this)">Which sites have improved recently?</span>
+        <span class="suggestion-chip" onclick="askChip(this)">What times of year are the most and least efficient?</span>
+        <span class="suggestion-chip" onclick="askChip(this)">What is the outlook for Cost per Store Visit over the next 3 months?</span>
+        <span class="suggestion-chip" onclick="askChip(this)">How do the regions compare?</span>
+        <span class="suggestion-chip" onclick="askChip(this)">How long does a new site take to ramp up?</span>
+        <span class="suggestion-chip" onclick="askChip(this)">Why are visits low in winter?</span>
+        <span class="suggestion-chip" onclick="askChip(this)">What Cost per Store Visit should we be targeting?</span>
+        <span class="suggestion-chip" onclick="askChip(this)">What's our best Cost per Store Visit on record?</span>
+      </div>
+      <div class="chat-input-row">
+        <input type="text" class="chat-input" id="chatInput"
+          placeholder="Ask a question about your campaign data…"
+          onkeydown="if(event.key==='Enter') sendChat()">
+        <button class="chat-send" onclick="sendChat()">Ask</button>
+      </div>
+    </div>
+
 
   </div><!-- /dashboard -->
 </div><!-- /container -->
