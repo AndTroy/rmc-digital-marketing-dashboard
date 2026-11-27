@@ -885,9 +885,15 @@
           <option value="all">All RMCs</option>
           <option value="Erik Durham">Erik Durham</option>
           <option value="Emily Lenau">Emily Lenau</option>
-          <option value="Joel Fullmer">Joel Fullmer</option>
+          <option value="Katie Pisall">Katie Pisall</option>
           <option value="Matt Witkowski">Matt Witkowski</option>
           <option value="Megan Meerman">Megan Meerman</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <div class="filter-label">Franchise Partner</div>
+        <select class="filter-select" id="filterFP" style="max-width:240px">
+          <option value="all">All Franchise Partners</option>
         </select>
       </div>
       <div class="filter-group">
@@ -1218,14 +1224,147 @@ var sortCol      = 'Month';
 var sortDir      = -1; // -1 = desc, 1 = asc
 var allCampaigns = []; // populated in initDashboard
 
-/* RMC → site ID lookup (sourced from RMC Assignments reference) */
+/* RMC → site ID lookup (synced 2026-11-27 from FBC Assignments (6).xlsx: 322 sites, 5 RMCs) */
 var RMC_SITES = {
-  'Erik Durham':    ['AL374','AR129','AR143','AR18','AR375','AR91','AZ452','AZ453','FL08','FL105','FL138','FL183','FL194','FL198','FL20','FL21','FL28','FL31','FL33','FL332','FL333','FL344','FL346','FL347','FL350','FL356','FL380','FL383','FL398','FL409','FL413','FL437','FL50','FL57','FL74','GA26','IN403','KY226','KY422','LA114','LA118','LA144','LA27','LA92','MI166','MI170','MI229','MS349','NC130','NC205','NC477','OK117','OK121','OK157','OK167','OK168','OK209','OK330','OK342','OK393','ON203','ON446','PR155','PR176','SC126','SC479','TN180','TN182','TN192','TN29','TN89','TX111','TX154','TX160','TX17','TX175','TX190','TX215','TX34','TX358','TX359','TX364','TX412','TX429','TX448','TX451','TX480','TX72','UT426'],
-  'Emily Lenau':    ['DE112','DE66','IA36','IA377','IA94','IL125','IL188','IL348','IL460','IL54','IL99','IN25','MI120','MI124','MI147','MI159','MI176','MI185','MI208','MI210','MI341','MI345','MI355','MI386','MI443','MI462','MI470','MI48','MI481','MN108','MN438','MN88','MO156','MO218','MO58','MO77','OH134','OH433','OH449','PA123','PA135','PA343','PA351','PA372','PA467','VA115','VA12','VA152','VA186','VA220','VA424','VA76','WI103','WI127','WI128','WI141','WI142','WI146','WI184','WI207','WI334','WI382','WI404','WI418','WI454','WI70','WI71'],
-  'Joel Fullmer':    ['MD213','MD366','MD369','MD435','NC45','NC62','NE10','NE148','NE379','NE39','NE441','NE444','NE458','NE461','NE465','NE79','NJ106','OH471','OH472','OH473','OH474','OH475','OK204','OK442','OK476','PA337','PA368','PA464','PA93','SC339','SC371','SC411','SC430','SC440','SC63','TX07','TX221','TX370','TX399','TX417','TX428','TX431','TX432','TX445','TX463','UT414','VA162','VA171'],
-  'Matt Witkowski':    ['AK401','AK402','AR67','CA09','CA102','CA136','CA140','CA149','CA178','CA179','CA227','CO219','CO30','CO338','CO35','CO394','FL19','FL340','FL405','FL55','IA150','IA163','IA69','IA81','IA82','IA87','ID158','ID169','ID211','ID416','ID53','IL164','KS05','KS104','KS13','KS153','KS16','KS197','KS200','KS222','KS434','KS60','KS64','MN116','MN173','MN362','MN378','MN407','MN408','MN83','MO107','ND132','ND354','ND360','ND361','NE151','NE161','NE335','NE43','NE455','NE457','NE52','NE85','NV137','NV15','NV202','NV373','NV478','OK336','OK84','OK90','OR100','SD165','SD187','TX122','TX131','TX133','TX145','TX174','TX353','TX400','TX406','TX410','TX420','TX98','WA228','WA363','WA390','WY110','WY201'],
-  'Megan Meerman':    ['FL193','FL331','FL415','GA419','GA42','GA61','GA75','MI03','MI11','MI214','MI22','MI223','MI224','MI23','MI32','MI37','MI376','MI381','MI391','MI421','MI423','MI425','MI456','MI459','MI468','OH40']
+  'Erik Durham': ['AL374','AR129','AR143','AR18','AR375','AR91','AZ452','AZ453','FL08','FL101','FL105','FL138','FL183','FL194','FL198','FL20','FL21','FL28','FL31','FL33','FL332','FL333','FL344','FL346','FL347','FL350','FL356','FL383','FL398','FL437','FL50','FL57','FL74','GA26','IA36','IA377','IA94','IL125','IL188','IL348','IL460','IL54','IL99','IN25','IN403','KY226','KY422','LA114','LA118','LA144','LA27','LA92','MI120','MI124','MI147','MI159','MI166','MI170','MI176','MI185','MI210','MI229','MI341','MI345','MI355','MI386','MI443','MI470','MI48','MI481','MS349','NC119','NC130','NC205','NC477','OH134','OH433','OH449','OK117','OK121','OK157','OK167','OK168','OK209','OK330','OK342','OK393','ON203','ON446','PR155','SC126','SC479','TN180','TN182','TN192','TN29','TN89','TX111','TX154','TX160','TX17','TX175','TX190','TX215','TX34','TX358','TX359','TX364','TX412','TX429','TX448','TX451','TX480','TX72','UT426'],
+  'Emily Lenau': ['DE112','DE66','MI208','MI462','PA123','PA135','PA343','PA351','PA372','PA467','VA115','VA12','VA152','VA186','VA220','VA424','VA76'],
+  'Katie Pisall': ['MD213','MD366','MD369','MD435','MO156','MO218','MO58','MO77','NC45','NC62','NE10','NE148','NE379','NE39','NE441','NE444','NE458','NE461','NE465','NE79','NJ106','OH471','OH472','OH473','OH474','OH475','OK204','OK442','OK476','PA337','PA368','PA464','PA93','SC339','SC371','SC411','SC430','SC440','SC63','TX07','TX221','TX370','TX399','TX417','TX428','TX431','TX432','TX445','TX463','UT414','VA162','VA171'],
+  'Matt Witkowski': ['AK401','AK402','AR67','CA09','CA102','CA136','CA140','CA149','CA178','CA179','CA227','CO219','CO30','CO338','CO35','CO394','FL19','FL216','FL340','FL380','FL405','FL409','FL413','FL55','IA150','IA163','IA69','IA81','IA82','IA87','ID158','ID169','ID211','ID416','ID53','IL164','KS05','KS104','KS13','KS153','KS16','KS197','KS200','KS222','KS434','KS60','KS64','MN108','MN116','MN173','MN362','MN378','MN407','MN408','MN438','MN83','MN88','MO107','ND132','ND354','ND360','ND361','NE151','NE161','NE335','NE43','NE455','NE457','NE52','NE85','NV137','NV15','NV202','NV373','NV478','OK336','OK84','OK90','OR100','SD165','SD187','TX122','TX131','TX133','TX145','TX174','TX353','TX400','TX406','TX410','TX420','TX98','WA228','WA363','WA390','WI103','WI127','WI128','WI141','WI142','WI146','WI184','WI207','WI334','WI382','WI404','WI418','WI454','WI70','WI71','WY110','WY201'],
+  'Megan Meerman': ['FL193','FL331','FL415','GA419','GA42','GA61','GA75','MI03','MI11','MI214','MI22','MI223','MI224','MI23','MI32','MI37','MI376','MI381','MI391','MI421','MI423','MI425','MI456','MI459','MI468','OH40']
 };
+var FRANCHISE_SITES = {
+  "7201 Bass Lake Inc.": ['MN88'],
+  "Accelerate LLC": ['FL19','FL340','FL405','FL55','IA163','NE161','NE455','NE457'],
+  "ARCW LLC": ['TX215'],
+  "AWN": ['AR129','AR143','AR18','AR375','AR91','IN403','KY226'],
+  "B4 Smith Holdings": ['FL198'],
+  "Blue Sky Car Wash Holdings LLC": ['DE112','DE66'],
+  "BRHD Enterprises LLC": ['FL398'],
+  "Brothers Partnership LLC": ['TX154','TX412'],
+  "Bruckhart LLC": ['PA135'],
+  "Brutus Capital Management LLC": ['MI48'],
+  "Cabral Car Wash Inc.": ['NV15','NV202','NV478'],
+  "Car Wash Revive LLC": ['LA144','LA27','LA92'],
+  "Car Washes 2 Go": ['FL101','FL332','FL333'],
+  "Carolina Car Wash LLC": ['NC119'],
+  "Christianson Companies": ['IA150','IA69','IA81','IA82','IA87','IL164','MN116','MN173','MN362','MN378','MN407','MN408','MN83','ND132','ND354','ND360','ND361','SD165','WY201'],
+  "Clayton's Car Wash": ['WA363','WA390'],
+  "CR Wash Partners": ['TX353','TX420'],
+  "Crystal Clear Ventures LLC": ['MI386'],
+  "DFW Wash Partners LLC": ['TX131','TX133','TX145','TX174'],
+  "Dixie Car Wash LLC": ['OH134','OH433'],
+  "DLV Holdings, Inc": ['MI159','MI176','MI345'],
+  "Dowling Enterprises": ['MO156','MO77'],
+  "DS Family Washes": ['KY422'],
+  "Dutch Touch LLC": ['ID169','ID53'],
+  "Dutchman Car Washes": ['CO35'],
+  "EPC OPCO LLC": ['MI481'],
+  "Express Car Wash Holdings": ['OR100'],
+  "Express Car Wash Inc.": ['CA140'],
+  "Findlay & Sons": ['TN192','TN29','TN89'],
+  "Frontier Investments": ['AR67','KS05','KS13','KS153','KS200','KS434','MO107','NV373'],
+  "Gen3 Tommy's Investments LLC": ['MI462'],
+  "Gleaming Gem Corporation": ['AL374'],
+  "GP+5 Ventures LLC": ['PR155'],
+  "GulfSouth Holdings LLC": ['GA26'],
+  "HIL LLC": ['MI124','MI443'],
+  "ITE Holdings": ['MI341','MI355'],
+  "Johnson Commercial Development": ['TN180','TN182'],
+  "JTG Investments": ['OK209','OK330'],
+  "Kick Express": ['CA09','CA136'],
+  "Kilian Management Services Inc.": ['WI184','WI207','WI382','WI418'],
+  "Kingdom Car Wash": ['CA179'],
+  "KSMA Wash VA LLC": ['VA152','VA424'],
+  "L Docter Enterprises": ['TX17','TX72'],
+  "M5 Car Wash LLC": ['PA467'],
+  "MPM Hickory One LLC": ['NC477'],
+  "Nebraska Tunnel Wash": ['NE151','NE335','NE52','NE85'],
+  "Ness Express 1 LLC": ['CA227'],
+  "OC Development": ['CA102','CA149','CA178','TX122','TX98'],
+  "Olympus Pines": ['MD213','MD366','MD369','MD435','NC45','NC62','NE10','NE148','NE379','NE39','NE441','NE444','NE458','NE461','NE465','NE79','NJ106','OH471','OH472','OH473','OH474','OH475','OK204','OK442','OK476','PA337','PA368','PA464','PA93','SC339','SC371','SC411','SC430','SC440','SC63','TX07','TX221','TX370','TX399','TX417','TX428','TX431','TX432','TX445','TX463','UT414','VA162','VA171'],
+  "OpenShine Holdings": ['ON203','ON446'],
+  "Phase 2 Company": ['TX111','TX175','TX364','TX429','TX451','TX480'],
+  "Precision Auto Wash": ['KS104','TX400','TX406','TX410','WY110'],
+  "Premier Capital Partners LLC": ['MI208'],
+  "Purpose First Inc": ['MI147'],
+  "Quality Car Wash": ['MI210','MI470'],
+  "RCH Holding": ['FL105','FL356'],
+  "Red Mountain Management Services LLC": ['MI120','OH449'],
+  "Rise LLC": ['MN108','MN438'],
+  "RRC Washes LLC": ['OK393'],
+  "RYJO Enterprises LLC": ['IN25'],
+  "Shine NTS LLC": ['TX34'],
+  "Shiny & Dry LLC": ['NE43','SD187'],
+  "SN Investment Group LLC": ['MO218','MO58'],
+  "Snake River Car Wash LLC": ['ID416'],
+  "Stratton Management": ['WI141','WI334','WI454','WI70','WI71'],
+  "SWS Ventures LLC": ['PA123','PA343','PA351','PA372'],
+  "TCW Holdings": ['IA36','IA377','IA94'],
+  "TE Wash Ventures": ['FL33','MI166','MI170','MI229','NC205','OK117','OK121','OK157','OK167','OK168','OK342','TX358','TX359'],
+  "TECW LLC": ['IL188','IL348','IL99'],
+  "TEW of Louisiana LLC": ['LA114','LA118','MS349','NC130','SC126','SC479','TX448'],
+  "The Works TE, Inc": ['FL216','FL380','FL409','FL413','WI103','WI127','WI128','WI142','WI146','WI404'],
+  "Tomaro LLC": ['VA115','VA12','VA186','VA220','VA76'],
+  "Tommy's Orland LLC": ['IL54'],
+  "Tomspok Resources": ['ID211','WA228'],
+  "TXC Great Lakes Fund LP": ['MI22','MI381','MI423','MI456','MI459','MI468','OH40'],
+  "TXH": ['FL08','FL138','FL183','FL194','FL20','FL21','FL28','FL31','FL344','FL346','FL347','FL350','FL437','FL57','FL74'],
+  "TXO": ['FL193','FL331','FL415','GA419','GA42','GA61','GA75','MI03','MI11','MI214','MI223','MI224','MI23','MI32','MI37','MI376','MI391','MI421','MI425'],
+  "TXO/Cabral Car Wash*": ['NV137'],
+  "TXO/Wilson Wash LLC*": ['FL383'],
+  "United Car Wash Holdings LLC": ['TX160','TX190','UT426'],
+  "United Car Wash LLC": ['AZ452','AZ453'],
+  "Vandyne Capital": ['KS197','KS60','KS64'],
+  "Wadhams Franchise Development LLC": ['MI185'],
+  "Wash It Down": ['ID158'],
+  "Wash Partners LLC": ['OK336','OK90'],
+  "Wild Pines Ventures LLC": ['AK401','AK402','KS16','KS222','OK84'],
+  "Wilson Wash LLC": ['FL50'],
+  "WMCC Capital": ['CO219','CO30','CO338','CO394'],
+  "ZJF Wash One": ['IL125','IL460']
+};
+
+/* Franchise partner (Franchise Group) lookup: synced 2026-11-27 from FBC Assignments (6).xlsx, 89 groups */
+function getFPValue() {
+  var el = document.getElementById('filterFP');
+  return el ? el.value : 'all';
+}
+
+/* Sites in scope from the RMC and Franchise Partner filters (null = no site restriction) */
+function getScopeSites() {
+  var rmcEl = document.getElementById('filterRMC');
+  var rmc = rmcEl ? rmcEl.value : 'all';
+  var fp = getFPValue();
+  var sites = (rmc !== 'all' && RMC_SITES[rmc]) ? RMC_SITES[rmc] : null;
+  if (fp !== 'all' && FRANCHISE_SITES[fp]) {
+    var f = FRANCHISE_SITES[fp];
+    sites = sites ? f.filter(function(x) { return sites.indexOf(x) !== -1; }) : f;
+  }
+  return sites;
+}
+
+/* Rebuild the Franchise Partner dropdown, limited to the selected RMC's partners */
+function populateFPOptions() {
+  var sel = document.getElementById('filterFP');
+  if (!sel) return;
+  var rmcEl = document.getElementById('filterRMC');
+  var rmc = rmcEl ? rmcEl.value : 'all';
+  var rmcSites = (rmc !== 'all' && RMC_SITES[rmc]) ? RMC_SITES[rmc] : null;
+  var prev = sel.value;
+  sel.innerHTML = '';
+  var all = document.createElement('option');
+  all.value = 'all'; all.textContent = 'All Franchise Partners';
+  sel.appendChild(all);
+  Object.keys(FRANCHISE_SITES).sort(function(x, y) { return x.toLowerCase() < y.toLowerCase() ? -1 : 1; }).forEach(function(n) {
+    var cnt = rmcSites ? FRANCHISE_SITES[n].filter(function(x) { return rmcSites.indexOf(x) !== -1; }).length : FRANCHISE_SITES[n].length;
+    if (!cnt) return;
+    var o = document.createElement('option');
+    o.value = n; o.textContent = n + ' (' + cnt + ')';
+    sel.appendChild(o);
+  });
+  sel.value = Array.prototype.some.call(sel.options, function(o) { return o.value === prev; }) ? prev : 'all';
+}
+
 
 function buildCampaignOptions(filterText) {
   var sel = document.getElementById('filterCampaign');
@@ -1235,7 +1374,7 @@ function buildCampaignOptions(filterText) {
   var q = (filterText || '').toLowerCase();
   var rmcEl = document.getElementById('filterRMC');
   var rmc = rmcEl ? rmcEl.value : 'all';
-  var rmcSites = rmc !== 'all' ? RMC_SITES[rmc] : null;
+  var rmcSites = getScopeSites();
   var accEl = document.getElementById('filterAccount');
   var acc = accEl ? accEl.value : 'all';
   var regionSeg = acc !== 'all' ? shortName(acc) : null;
@@ -1437,7 +1576,16 @@ function initDashboard() {
   });
 
   // RMC change: rebuild campaign list scoped to RMC+region, then filter
+  populateFPOptions();
   document.getElementById('filterRMC').addEventListener('change', function() {
+    populateFPOptions();
+    document.getElementById('campaignSearch').value = '';
+    buildCampaignOptions('');
+    applyFilters();
+  });
+
+  // Franchise Partner change: same scoping as RMC
+  document.getElementById('filterFP').addEventListener('change', function() {
     document.getElementById('campaignSearch').value = '';
     buildCampaignOptions('');
     applyFilters();
@@ -1604,7 +1752,7 @@ function renderSimTable() {
   var acc = accEl ? accEl.value : 'all';
   var rmc = rmcEl ? rmcEl.value : 'all';
   var accRegion = acc !== 'all' ? shortName(acc) : null;
-  var rmcSites = (rmc !== 'all' && typeof RMC_SITES !== 'undefined') ? RMC_SITES[rmc] : null;
+  var rmcSites = getScopeSites();
 
   var rows = simData.filter(function(r) {
     if (accRegion && r.region.toLowerCase() !== accRegion.toLowerCase()) return false;
@@ -1805,7 +1953,7 @@ function renderPaceTable() {
   var acc = accEl ? accEl.value : 'all';
   var rmc = rmcEl ? rmcEl.value : 'all';
   var accRegion = acc !== 'all' ? shortName(acc) : null;
-  var rmcSites = (rmc !== 'all' && typeof RMC_SITES !== 'undefined') ? RMC_SITES[rmc] : null;
+  var rmcSites = getScopeSites();
 
   var rows = paceData.filter(function(r) {
     if (accRegion && r.region.toLowerCase() !== accRegion.toLowerCase()) return false;
@@ -2045,7 +2193,7 @@ function renderMetaTable() {
   var from = fromEl && fromEl.value ? norm(fromEl.value) : '';
   var to = toEl && toEl.value ? norm(toEl.value) : '';
   var accRegion = acc !== 'all' ? shortName(acc).toLowerCase() : null;
-  var rmcSites = (rmc !== 'all' && typeof RMC_SITES !== 'undefined') ? RMC_SITES[rmc] : null;
+  var rmcSites = getScopeSites();
 
   // Region lookups once per render
   var regionCache = {};
@@ -2218,7 +2366,7 @@ function applyFilters() {
   var selCamps = getSelectedCampaigns();
 
   var rmc      = document.getElementById('filterRMC').value;
-  var rmcSites = rmc !== 'all' ? RMC_SITES[rmc] : null;
+  var rmcSites = getScopeSites();
 
   filteredData = rawData.filter(function(r) {
     var m = norm(r['Month']);
@@ -2244,6 +2392,8 @@ function applyFilters() {
 function resetFilters() {
   document.getElementById('filterAccount').value = 'all';
   document.getElementById('filterRMC').value = 'all';
+  populateFPOptions();
+  document.getElementById('filterFP').value = 'all';
   document.getElementById('filterFrom').selectedIndex = 0;
   var toSel = document.getElementById('filterTo');
   toSel.selectedIndex = toSel.options.length - 1;
@@ -2539,7 +2689,9 @@ function scopeLabel(opts) {
   var rmc = rmcEl ? rmcEl.value : 'all';
   var acc = accEl ? accEl.value : 'all';
   var parts = [];
-  if (rmc !== 'all') parts.push(rmc);
+  var fpSel = getFPValue();
+  if (fpSel !== 'all') parts.push(fpSel);
+  else if (rmc !== 'all') parts.push(rmc);
   else if (acc !== 'all') parts.push(shortName(acc) + ' Region');
   else parts.push('All regions');
   if (opts.ignoreMonths) {
@@ -2659,27 +2811,23 @@ function answer(message) {
   // RMC assignments
   if (m.includes('rmc') || m.includes('regional marketing') || m.includes('coordinator') ||
       m.includes('who manages') || m.includes('who handles') || m.includes('who is responsible')) {
-    if (m.includes('erik') || m.includes('durham')) {
-      return 'Erik Durham manages Southeast and Southwest locations plus select others: AL374, AZ (217, 452, 453), FL (08, 105, 138, 183, 193, 194, 20, 207, 21, 216, 28, 31, 332, 333, 340, 344, 346, 347, 350, 356, 380, 383, 409, 413, 415, 437, 57, 74), GA (212, 26, 419, 42, 61, 75), IN403, LA (114, 118, 144, 27, 92), MI (166, 170, 208, 229), MS349, NC (130, 205, 477), NM113, OK (117, 121, 157, 167, 168, 209, 330, 342, 393), SC (126, 479), TN (180, 182, 192, 29, 89), TX (111, 154, 160, 17, 175, 190, 215, 34, 358, 359, 364, 412, 429, 451, 480, 72), UT426. Note: FR357 and ON203 are also assigned but are international sites.';
+    var rmcNames = Object.keys(RMC_SITES);
+    var rmcHit = rmcNames.filter(function(n) {
+      return n.toLowerCase().split(' ').some(function(w) { return m.includes(w); });
+    })[0];
+    if (rmcHit) {
+      var byState = {};
+      RMC_SITES[rmcHit].forEach(function(sid) {
+        var st = sid.match(/^[A-Z]+/)[0];
+        (byState[st] = byState[st] || []).push(sid.slice(st.length));
+      });
+      return rmcHit + ' manages ' + RMC_SITES[rmcHit].length + ' sites: ' +
+        Object.keys(byState).sort().map(function(st) {
+          return byState[st].length > 1 ? st + ' (' + byState[st].join(', ') + ')' : st + byState[st][0];
+        }).join(', ') + '.';
     }
-    if (m.includes('emily') || m.includes('lenau')) {
-      return 'Emily Lenau manages Midwest locations: DE (112, 66), IA (150, 36, 377, 69, 81, 82, 87, 94), IL (125, 164, 188, 348, 54, 99), IN25, MI (124, 147, 159, 176, 185, 210, 23, 341, 345, 355, 386, 443, 470, 48, 481), MN (108, 116, 173, 362, 378, 407, 408, 438, 83, 88), MO (156, 218, 58, 77), ND (132, 354, 360, 361), OH (134, 433, 449), PA (123, 135, 343, 372, 467), SD165, VA (115, 12, 220, 424, 76), WI (141, 184, 334, 382, 418, 454, 70, 71), WY201.';
-    }
-    if (m.includes('joel') || m.includes('fullmer')) {
-      return 'Joel Fullmer manages: MD (213, 366, 369, 435), NC (45, 62), NE (10, 379, 39, 441, 444, 458, 461, 465, 79), OH (471, 472, 473, 474, 475), OK (204, 442, 476), PA (337, 368, 464, 93), SC (339, 371, 411, 430, 440, 63), TX (07, 221, 370, 399, 417, 428, 431, 432, 445, 463), UT414, VA162.';
-    }
-    if (m.includes('matt') || m.includes('witkowski')) {
-      return 'Matt Witkowski manages West and Central: AK (401, 402), AR67, CA (09, 102, 136, 140, 149, 178), CO (30, 338, 35, 394), IA163, ID (158, 169, 416, 53), KS (05, 104, 13, 153, 16, 197, 200, 222, 434, 60, 64), KY422, NE (151, 161, 335, 43, 455, 457, 52, 85), NV (137, 15, 202, 478), OK (84, 90, 336), TX (122, 131, 133, 145, 174, 353, 400, 406, 410, 420, 98), WA (228, 363, 390), WY110.';
-    }
-    if (m.includes('megan') || m.includes('meerman')) {
-      return 'Megan Meerman manages: FL331, MI (03, 11, 214, 223, 224, 32, 37, 376, 381, 391, 421, 423, 425), OH40.';
-    }
-    return 'Five RMCs manage the Brand Fund network:\n' +
-      '• Erik Durham — Southeast, Southwest, and others (largest portfolio)\n' +
-      '• Emily Lenau — Midwest\n' +
-      '• Joel Fullmer — Northeast, Mid-Atlantic, and others\n' +
-      '• Matt Witkowski — West and Central\n' +
-      '• Megan Meerman — Michigan and Ohio subset\n\n' +
+    return rmcNames.length + ' RMCs manage the Brand Fund network:\n' +
+      rmcNames.map(function(n) { return '• ' + n + ' — ' + RMC_SITES[n].length + ' sites'; }).join('\n') + '\n\n' +
       'Ask about a specific RMC by name to see their site list.';
   }
 
@@ -2926,7 +3074,7 @@ function answer(message) {
     var accCtxEl = document.getElementById('filterAccount');
     var ctxRMC   = rmcCtxEl ? rmcCtxEl.value : 'all';
     var ctxAcc   = accCtxEl ? accCtxEl.value : 'all';
-    var ctxSites = ctxRMC !== 'all' ? RMC_SITES[ctxRMC] : null;
+    var ctxSites = getScopeSites();
     var ctxData  = rawData.filter(function(r) {
       if (ctxAcc !== 'all' && r['Account Name'] !== ctxAcc) return false;
       if (ctxSites) { var sid = getSiteId(r['Campaign Name']||''); if (!sid||ctxSites.indexOf(sid)===-1) return false; }
@@ -2957,7 +3105,7 @@ function answer(message) {
       '\n\nConsider reducing or holding spend — least efficient months:\n' +
       q1Worst.map(function(d){ return '• ' + d.name + ': $' + d.cpv.toFixed(2) + '/visit avg'; }).join('\n') +
       '\n\nRule of thumb: the car wash industry typically sees the lowest CPV in summer (June–Aug) when visit intent is highest, and the highest CPV in late winter (Jan–Mar). ' +
-      (ctxRMC !== 'all' || ctxAcc !== 'all' ? 'The figures above reflect ' + q1Ctx + ' specifically.' : 'Filter by RMC or Region before asking to see territory-specific patterns.');
+      (ctxRMC !== 'all' || getFPValue() !== 'all' || ctxAcc !== 'all' ? 'The figures above reflect ' + q1Ctx + ' specifically.' : 'Filter by RMC, Franchise Partner or Region before asking to see territory-specific patterns.');
   }
 
   // ── Q2: FORWARD CPV OUTLOOK — will CPV come down with consistent spend ───
@@ -2974,7 +3122,7 @@ function answer(message) {
     var q2AccEl  = document.getElementById('filterAccount');
     var q2RMC    = q2RMCEl ? q2RMCEl.value : 'all';
     var q2Acc    = q2AccEl ? q2AccEl.value : 'all';
-    var q2Sites  = q2RMC !== 'all' ? RMC_SITES[q2RMC] : null;
+    var q2Sites  = getScopeSites();
     var q2CtxData = rawData.filter(function(r) {
       if (q2Acc !== 'all' && r['Account Name'] !== q2Acc) return false;
       if (q2Sites) { var sid = getSiteId(r['Campaign Name']||''); if (!sid||q2Sites.indexOf(sid)===-1) return false; }
@@ -3516,6 +3664,7 @@ function generateSummary() {
   // Context label
   var ctx = [];
   if (rmc !== 'all') ctx.push(rmc);
+  if (getFPValue() !== 'all') ctx.push(getFPValue());
   if (acc !== 'all') ctx.push(shortName(acc) + ' Region');
   if (selCamps.length === 1) ctx.push(cleanCampaignName(selCamps[0]));
   else if (selCamps.length > 1) ctx.push(selCamps.length + ' campaigns selected');
@@ -3546,7 +3695,7 @@ function generateSummary() {
   var allMo    = unique(rawData, 'Month').sort();
   var fromIdx  = allMo.indexOf(from);
   var priorMo  = fromIdx >= numMo ? allMo.slice(fromIdx - numMo, fromIdx) : [];
-  var rmcSites = rmc !== 'all' ? RMC_SITES[rmc] : null;
+  var rmcSites = getScopeSites();
   var priorData = priorMo.length ? rawData.filter(function(r) {
     if (priorMo.indexOf(norm(r['Month'])) === -1) return false;
     if (acc !== 'all' && r['Account Name'] !== acc) return false;
@@ -3871,6 +4020,7 @@ function filterSummaryText() {
   var camps = getSelectedCampaigns();
   parts.push('Region: ' + (acc === 'all' ? 'All' : shortName(acc)));
   parts.push('RMC: ' + (rmc === 'all' ? 'All' : rmc));
+  if (getFPValue() !== 'all') parts.push('Franchise Partner: ' + getFPValue());
   if (from || to) parts.push('Months: ' + (from || '') + (from && to && from !== to ? ' to ' + to : ''));
   if (camps.length) parts.push(camps.length + ' campaign' + (camps.length > 1 ? 's' : '') + ' selected');
   return parts.join('  ·  ');
