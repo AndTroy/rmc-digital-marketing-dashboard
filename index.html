@@ -4312,7 +4312,8 @@ function cleanCampaignName(name) {
   //    so hyphens are allowed inside each underscore-separated chunk -
   //    without them, a hyphen breaks the match chain and the whole slug
   //    (e.g. "corporate_q3_2025_new-subscriptions") is left showing.
-  var out = name.replace(/_[a-z][a-z0-9-]*(?:_[a-z0-9-]+)*\s*$/i, '').trim();
+  //    A trailing duplicate marker (" #2") after the slug is dropped with it.
+  var out = name.replace(/_[a-z][a-z0-9-]*(?:_[a-z0-9-]+)*(?:\s*#\d+)?\s*$/i, '').trim();
   // 2. Drop the leftover funding-source word left behind by step 1
   //    ("corporate", and its common siblings) so the display name ends at
   //    the campaign type, e.g. "V4 | Brand Fund | Central | CO30 | Performance Max"
