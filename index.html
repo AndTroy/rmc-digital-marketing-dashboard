@@ -2198,6 +2198,10 @@ function renderPaceTable() {
   });
 
   shown = shown.slice().sort(function(a, b) {
+    // Sites that are not On track (Under / Over) always sit at the top; the chosen sort applies within each group.
+    var offA = (a.status === 'Under' || a.status === 'Over') ? 0 : 1;
+    var offB = (b.status === 'Under' || b.status === 'Over') ? 0 : 1;
+    if (offA !== offB) return offA - offB;
     var va = a[paceSortCol], vb = b[paceSortCol];
     if (va === null && vb === null) return 0;
     if (va === null) return 1;
@@ -2296,7 +2300,7 @@ function renderPaceTable() {
   document.getElementById('paceNote').innerHTML =
     '<strong>Needed Daily Spend</strong> = (Total Budget &minus; Spend To Date) &divide; Days Left, using Google Ads spend through yesterday. ' +
     '<strong>Daily Gap</strong> is Current Daily Budget minus Needed Daily Spend: a plus means the daily budget is higher than needed to finish the month on plan, ' +
-    'a minus means it is lower. The gap is colored only when a site is projected outside &plusmn;' + PACE_BAND + '% of budget (the same rule as Status), and rows are sorted with the biggest gaps first. ' +
+    'a minus means it is lower. The gap is colored only when a site is projected outside &plusmn;' + PACE_BAND + '% of budget (the same rule as Status). Sites that are not On track (Under or Over) always appear at the top of the table, with the biggest gaps first by default. ' +
     '<strong>Status</strong> compares projected month-end spend to the total budget: Under below ' + (100 - PACE_BAND) + '%, Over above ' + (100 + PACE_BAND) + '%. ' +
     '<strong>Off pace</strong> counts the sites whose Status is Under or Over. ' +
     'Google can spend up to 2&times; a campaign&rsquo;s daily budget on any single day, so month-end spend is capped at roughly 30.4&times; the daily budget rather than being exact each day. ' +
