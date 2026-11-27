@@ -268,6 +268,13 @@
     .reset-btn:hover { background: var(--mid-gray); }
 
     /* ── KPI CARDS ───────────────────────────────────── */
+    .chan-hidden { display: none !important; }
+    .channel-label {
+      font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--text-gray); margin: 4px 0 10px;
+    }
+    .kpi-grid.four { grid-template-columns: repeat(4, 1fr); }
+    @media (max-width: 900px) { .kpi-grid.four { grid-template-columns: repeat(2, 1fr); } }
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
@@ -873,6 +880,14 @@
     <!-- FILTERS -->
     <div class="filters-bar">
       <div class="filter-group">
+        <div class="filter-label">Channel</div>
+        <select class="filter-select" id="filterChannel" style="min-width:160px" title="Applies to the Overview. Recommended Spend and Budget Tracking are Google Ads only; the Meta tab is Meta only.">
+          <option value="all">Google Ads + Meta</option>
+          <option value="google">Google Ads</option>
+          <option value="meta">Meta</option>
+        </select>
+      </div>
+      <div class="filter-group">
         <div class="filter-label">Region</div>
         <select class="filter-select" id="filterAccount">
           <option value="all">All Regions</option>
@@ -897,11 +912,11 @@
       </div>
       <div class="filter-group">
         <div class="filter-label">Month From</div>
-        <select class="filter-select" id="filterFrom"></select>
+        <select class="filter-select" id="filterFrom" style="min-width:130px"></select>
       </div>
       <div class="filter-group">
         <div class="filter-label">Month To</div>
-        <select class="filter-select" id="filterTo"></select>
+        <select class="filter-select" id="filterTo" style="min-width:130px"></select>
       </div>
       <div class="filter-group campaign-filter-group">
         <div class="filter-label">Campaign</div>
@@ -916,7 +931,7 @@
     <!-- PRINT-ONLY HEADER (shown in the PDF) -->
     <div id="printHeader">
       <div class="ph-brand">Tommy's Express</div>
-      <div class="ph-title" id="phTitle">Google Ads Performance</div>
+      <div class="ph-title" id="phTitle">Digital Marketing Performance</div>
       <div class="ph-meta" id="phMeta"></div>
     </div>
 
@@ -943,8 +958,45 @@
       <div class="summary-body" id="summaryBody"></div>
     </div>
 
+    <!-- COMBINED: GOOGLE ADS + META -->
+    <div class="table-card" id="comboCard" data-static="1">
+      <div class="table-header-row">
+        <div class="table-title" id="comboTitle">Digital Marketing Summary</div>
+      </div>
+      <div class="kpi-grid four" id="comboKpis"></div>
+      <div class="chart-card" style="box-shadow:none; padding:8px 0 0">
+        <div class="chart-title">
+          <span class="chart-title-dot"></span>
+          Monthly Spend by Channel
+        </div>
+        <div class="chart-container">
+          <canvas id="chartChannel"></canvas>
+        </div>
+      </div>
+      <div class="sim-note" id="comboNote"></div>
+    </div>
+
+    <!-- SPEND BY SITE -->
+    <div class="table-card" id="siteSpendCard" data-static="1">
+      <div class="table-header-row" style="flex-wrap:wrap; gap:10px">
+        <div class="table-title">Spend by Site</div>
+        <div class="pace-controls">
+          <input type="text" class="table-search" id="siteSpendSearch" placeholder="Search site or region&hellip;" oninput="siteSpendExpanded=false; renderChannelViews()">
+        </div>
+      </div>
+      <table id="siteSpendTable">
+        <thead id="siteSpendHead"></thead>
+        <tbody id="siteSpendBody"></tbody>
+      </table>
+      <div class="table-footer" id="siteSpendFooter"></div>
+      <div class="expand-wrap" id="siteSpendExpandWrap"></div>
+      <div class="sim-note" id="siteSpendNote"></div>
+    </div>
+
+    <div class="channel-label" data-channel="google">Google Ads</div>
+
     <!-- KPI CARDS -->
-    <div class="kpi-grid">
+    <div class="kpi-grid" data-channel="google">
       <div class="kpi-card dark">
         <div class="kpi-label">Total Spend</div>
         <div class="kpi-value" id="kpiCost">—</div>
@@ -973,7 +1025,7 @@
     </div>
 
     <!-- CHARTS — Store Visits by Month + Cost per Store Visit by Month -->
-    <div class="charts-grid two-col">
+    <div class="charts-grid two-col" data-channel="google">
       <div class="chart-card">
         <div class="chart-title">
           <span class="chart-title-dot"></span>
@@ -1028,7 +1080,7 @@
     </div>
 
     <!-- DATA TABLE -->
-    <div class="table-card">
+    <div class="table-card" data-channel="google">
       <div class="table-header-row">
         <div class="table-title">Campaign Performance Detail</div>
         <input type="text" class="table-search" id="tableSearch" placeholder="Search campaign or account…" oninput="renderTable()">
@@ -1563,7 +1615,7 @@ function initDashboard() {
   allCampaigns = Object.keys(campaignSet).sort();
   buildCampaignOptions('');
 
-  ['filterFrom','filterTo','filterCampaign'].forEach(function(id) {
+  ['filterFrom','filterTo','filterCampaign','filterChannel'].forEach(function(id) {
     document.getElementById(id).addEventListener('change', applyFilters);
   });
 
@@ -1682,6 +1734,7 @@ function loadSimData() {
         renderSimTable();
         loadSimHistory();
         renderMetaTable();
+        renderChannelViews();
       }
     })
     .catch(function(e) {
@@ -1947,6 +2000,7 @@ function loadPaceData() {
         renderPaceTable();
         renderSimTable();
         renderMetaTable();
+        renderChannelViews();
       }
     })
     .catch(function(e) {
@@ -2176,6 +2230,7 @@ function loadMetaData() {
       if (metaData.length || metaNational.length) {
         document.getElementById('metaCard').style.display = 'block';
         renderMetaTable();
+        renderChannelViews();
       }
     })
     .catch(function(e) {
@@ -2383,6 +2438,226 @@ function renderMetaTable() {
 }
 
 /* ================================================================
+   CHANNELS — Google Ads and Meta together
+   Combined summary + Spend by Site on the Overview. Google Ads
+   numbers come from filteredData; Meta numbers from the Meta feed.
+   Store visits stay Google-only (Meta has no store-visit signal).
+================================================================ */
+var siteSpendSortCol = 'total', siteSpendSortDir = -1, siteSpendExpanded = false;
+
+function getChannel() {
+  var el = document.getElementById('filterChannel');
+  return el ? el.value : 'all';
+}
+
+function channelAgg() {
+  var ch = getChannel();
+  var campsSel = getSelectedCampaigns().length > 0;
+  var metaLoaded = metaData.length > 0 || metaNational.length > 0;
+  var useG = ch !== 'meta';
+  var useM = ch !== 'google' && !campsSel && metaLoaded;
+  var from = norm(document.getElementById('filterFrom').value);
+  var to = norm(document.getElementById('filterTo').value);
+  var accSel = document.getElementById('filterAccount').value;
+  var accRegion = accSel !== 'all' ? shortName(accSel).toLowerCase() : null;
+  var rmcSites = getScopeSites();
+  var unscoped = !rmcSites && !accRegion;
+  var out = {
+    ch: ch, useG: useG, useM: useM, unscoped: unscoped,
+    campsExcludedMeta: ch !== 'google' && campsSel,
+    metaMissing: ch !== 'google' && !campsSel && !metaLoaded,
+    g: { spend: 0, imps: 0, clicks: 0 }, m: { spend: 0, imps: 0, clicks: 0 },
+    months: {}, sites: {}, gOther: 0, mNational: 0
+  };
+  function mon(k) { return out.months[k] || (out.months[k] = { g: 0, m: 0 }); }
+  function site(sid, region) {
+    var s = out.sites[sid] || (out.sites[sid] = { siteId: sid, region: '', g: 0, m: 0 });
+    if (region && !s.region) s.region = region;
+    return s;
+  }
+  if (useG) {
+    filteredData.forEach(function(r) {
+      var c = parseFloat(r['Cost']) || 0, i = parseFloat(r['Impressions']) || 0, k = parseFloat(r['Clicks']) || 0;
+      out.g.spend += c; out.g.imps += i; out.g.clicks += k;
+      mon(norm(r['Month'])).g += c;
+      var sid = getSiteId(r['Campaign Name'] || '');
+      if (sid) site(sid, shortName(r['Account Name'] || '')).g += c; else out.gOther += c;
+    });
+  }
+  if (useM) {
+    var regionCache = {};
+    var regionOf = function(sid) {
+      if (!(sid in regionCache)) regionCache[sid] = metaRegionOf(sid);
+      return regionCache[sid];
+    };
+    var inM = function(r) { return (!from || r.month >= from) && (!to || r.month <= to); };
+    metaData.forEach(function(r) {
+      if (!inM(r)) return;
+      if (rmcSites && rmcSites.indexOf(r.siteId) === -1) return;
+      var region = regionOf(r.siteId);
+      if (accRegion && region.toLowerCase() !== accRegion) return;
+      out.m.spend += r.spend; out.m.imps += r.imps; out.m.clicks += r.clicks;
+      mon(r.month).m += r.spend;
+      site(r.siteId, region).m += r.spend;
+    });
+    if (unscoped) {
+      metaNational.forEach(function(r) {
+        if (!inM(r)) return;
+        out.m.spend += r.spend; out.m.imps += r.imps; out.m.clicks += r.clicks;
+        mon(r.month).m += r.spend;
+        out.mNational += r.spend;
+      });
+    }
+  }
+  return out;
+}
+
+function renderChannelViews() {
+  if (!document.getElementById('comboCard')) return;
+  var a = channelAgg();
+  var hideG = a.ch === 'meta';
+  var gEls = document.querySelectorAll('[data-channel="google"]');
+  for (var i = 0; i < gEls.length; i++) gEls[i].classList.toggle('chan-hidden', hideG);
+  renderComboCard(a);
+  renderSiteSpend(a);
+  setTimeout(function() {
+    Object.keys(charts).forEach(function(k) { try { charts[k].resize(); } catch (e) {} });
+  }, 30);
+}
+
+function renderComboCard(a) {
+  var tSpend = a.g.spend + a.m.spend, tImps = a.g.imps + a.m.imps, tClicks = a.g.clicks + a.m.clicks;
+  var cpm = tImps > 0 ? tSpend / tImps * 1000 : null;
+  var both = a.useG && a.useM;
+  function sub(gv, mv, f) {
+    if (both) return 'Google ' + f(gv) + ' &middot; Meta ' + f(mv);
+    return a.useG ? 'Google Ads only' : (a.useM ? 'Meta only' : '&mdash;');
+  }
+  var money = function(v) { return '$' + fmt$(v); };
+  var whole = function(v) { return numFmt(Math.round(v)); };
+  var cards = [
+    ['dark', 'Total Spend', '$' + fmt$(tSpend), sub(a.g.spend, a.m.spend, money)],
+    ['', 'Impressions', numFmt(Math.round(tImps)), sub(a.g.imps, a.m.imps, whole)],
+    ['', 'Clicks', numFmt(Math.round(tClicks)), sub(a.g.clicks, a.m.clicks, whole)],
+    ['', 'Avg CPM', cpm === null ? '&mdash;' : '$' + fmt$(cpm),
+      both ? 'Google ' + (a.g.imps > 0 ? '$' + fmt$(a.g.spend / a.g.imps * 1000) : '&mdash;') +
+             ' &middot; Meta ' + (a.m.imps > 0 ? '$' + fmt$(a.m.spend / a.m.imps * 1000) : '&mdash;')
+           : (a.useG ? 'Google Ads only' : (a.useM ? 'Meta only' : '&mdash;'))]
+  ];
+  document.getElementById('comboKpis').innerHTML = cards.map(function(c) {
+    return '<div class="kpi-card ' + c[0] + '"><div class="kpi-label">' + c[1] + '</div>' +
+      '<div class="kpi-value">' + c[2] + '</div><div class="kpi-sub">' + c[3] + '</div></div>';
+  }).join('');
+
+  document.getElementById('comboTitle').textContent =
+    a.ch === 'google' ? 'Google Ads Summary' : (a.ch === 'meta' ? 'Meta Summary' : 'Digital Marketing Summary — Google Ads + Meta');
+
+  // chart: monthly spend, stacked by channel
+  var months = Object.keys(a.months).filter(Boolean).sort();
+  kill('chartChannel');
+  var ds = [];
+  if (a.useG) ds.push({ label: 'Google Ads', data: months.map(function(m) { return round2(a.months[m].g); }), backgroundColor: C_RED_A, borderColor: C_RED, borderWidth: 1, borderRadius: 3 });
+  if (a.useM) ds.push({ label: 'Meta', data: months.map(function(m) { return round2(a.months[m].m); }), backgroundColor: C_BLACK_A, borderColor: C_BLACK, borderWidth: 1, borderRadius: 3 });
+  var opts = baseOpts(true);
+  opts.plugins.legend = { display: true, position: 'bottom', labels: { font: { family: 'Poppins', size: 11 } } };
+  opts.plugins.tooltip.callbacks.label = function(ctx) {
+    return ctx.dataset.label + ': $' + Number(ctx.raw || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  };
+  opts.scales.x.stacked = true;
+  opts.scales.y.stacked = true;
+  opts.scales.y.ticks.callback = function(v) { return '$' + numFmt(v); };
+  charts.chartChannel = new Chart(document.getElementById('chartChannel').getContext('2d'), {
+    type: 'bar',
+    data: { labels: months.map(monthLabel), datasets: ds },
+    options: opts
+  });
+
+  var notes = [];
+  if (a.metaMissing) notes.push('Meta data isn&rsquo;t available right now, so only Google Ads is shown.');
+  if (a.campsExcludedMeta) notes.push('A Campaign filter is on. It applies to Google Ads only, so Meta is left out.');
+  if (a.useM && !a.unscoped) notes.push('National Meta campaigns are left out while a Region, RMC or Franchise Partner filter is on.');
+  if (a.ch !== 'meta') notes.push('Store visits and cost per store visit are Google Ads only (Meta has no store-visit signal), so they are not blended here &mdash; see the Google Ads section below.');
+  else notes.push('Meta has no store-visit signal, so store visits and cost per store visit are not shown for this channel.');
+  document.getElementById('comboNote').innerHTML = notes.join(' ');
+}
+
+function sortSiteSpendBy(col) {
+  if (siteSpendSortCol === col) siteSpendSortDir *= -1;
+  else { siteSpendSortCol = col; siteSpendSortDir = (col === 'siteId' || col === 'region') ? 1 : -1; }
+  renderChannelViews();
+}
+function toggleSiteSpendExpand() { siteSpendExpanded = !siteSpendExpanded; renderChannelViews(); }
+
+function renderSiteSpend(a) {
+  var both = a.useG && a.useM;
+  var cols = [['siteId', 'Site ID', false], ['region', 'Region', false]];
+  if (a.useG) cols.push(['g', 'Google Ads Spend', true]);
+  if (a.useM) cols.push(['m', 'Meta Spend', true]);
+  if (both) cols.push(['total', 'Total Spend', true]);
+  var sortCol = siteSpendSortCol;
+  if (!cols.some(function(c) { return c[0] === sortCol; })) sortCol = cols[cols.length - 1][0];
+
+  var q = (document.getElementById('siteSpendSearch').value || '').toLowerCase();
+  var rows = Object.keys(a.sites).map(function(k) {
+    var s = a.sites[k];
+    return { siteId: s.siteId, region: s.region, g: s.g, m: s.m, total: s.g + s.m };
+  }).filter(function(r) {
+    if (!(r.total > 0)) return false;
+    if (!q) return true;
+    return r.siteId.toLowerCase().indexOf(q) !== -1 || (r.region || '').toLowerCase().indexOf(q) !== -1;
+  });
+  rows.sort(function(x, y) {
+    var va = x[sortCol], vb = y[sortCol];
+    if (typeof va === 'number' && typeof vb === 'number') return siteSpendSortDir * (va - vb);
+    return siteSpendSortDir * String(va || '').localeCompare(String(vb || ''));
+  });
+
+  var head = '<tr>' + cols.map(function(c) {
+    var cls = c[0] === sortCol ? (siteSpendSortDir === 1 ? ' class="sorted-asc"' : ' class="sorted-desc"') : '';
+    return '<th' + cls + ' onclick="sortSiteSpendBy(\'' + c[0] + '\')"' + (c[2] ? ' style="text-align:right"' : '') + '>' + c[1] + '</th>';
+  }).join('') + '</tr>';
+  document.getElementById('siteSpendHead').innerHTML = head;
+
+  var display = siteSpendExpanded ? rows : rows.slice(0, COLLAPSED_ROWS);
+  function cell(r, key) {
+    if (key === 'siteId') return '<td>' + esc(r.siteId) + '</td>';
+    if (key === 'region') return '<td>' + esc(r.region || '—') + '</td>';
+    var v = r[key];
+    return '<td class="num"' + (key === 'total' ? ' style="font-weight:700"' : '') + '>' + (v > 0 ? '$' + fmt$(v) : '&mdash;') + '</td>';
+  }
+  var html = display.map(function(r) {
+    return '<tr>' + cols.map(function(c) { return cell(r, c[0]); }).join('') + '</tr>';
+  }).join('');
+
+  var tG = 0, tM = 0;
+  rows.forEach(function(r) { tG += r.g; tM += r.m; });
+  var otherG = 0, otherM = 0;
+  if (!q) { otherG = a.useG ? a.gOther : 0; otherM = a.useM ? a.mNational : 0; }
+  if (otherG > 0 || otherM > 0) {
+    var oRow = { siteId: 'Not tied to a site', region: '', g: otherG, m: otherM, total: otherG + otherM };
+    html += '<tr>' + cols.map(function(c) { return cell(oRow, c[0]); }).join('') + '</tr>';
+  }
+  if (!rows.length && !(otherG > 0 || otherM > 0)) {
+    html = '<tr><td colspan="' + cols.length + '" style="padding:20px; color:var(--text-gray)">No spend for the current filters.</td></tr>';
+  } else {
+    var tRow = { siteId: 'Total', region: numFmt(rows.length) + (rows.length === 1 ? ' site' : ' sites'),
+                 g: tG + otherG, m: tM + otherM, total: tG + tM + otherG + otherM };
+    html += '<tr class="sim-total">' + cols.map(function(c) {
+      if (c[0] === 'siteId' || c[0] === 'region') return '<td>' + esc(tRow[c[0]]) + '</td>';
+      return '<td class="num">$' + fmt$(tRow[c[0]]) + '</td>';
+    }).join('') + '</tr>';
+  }
+  document.getElementById('siteSpendBody').innerHTML = html;
+  document.getElementById('siteSpendFooter').textContent =
+    'Showing ' + display.length + ' of ' + rows.length + ' sites with spend — ' + scopeLabel();
+  renderExpandBtn('siteSpendExpandWrap', siteSpendExpanded, rows.length, display.length, 'toggleSiteSpendExpand', 'sites');
+
+  var n = 'Google Ads spend comes from the campaign data on this page; Meta spend comes from the Meta feed, where campaigns covering several sites are split evenly across them. ' +
+    '&ldquo;Not tied to a site&rdquo; holds Google Ads campaigns with no site ID and, when no Region, RMC or Franchise Partner filter is set, national Meta campaigns, so the total matches the summary above.';
+  document.getElementById('siteSpendNote').innerHTML = n;
+}
+
+/* ================================================================
    FILTERS
 ================================================================ */
 function applyFilters() {
@@ -2413,9 +2688,11 @@ function applyFilters() {
   renderSimTable();
   renderPaceTable();
   renderMetaTable();
+  renderChannelViews();
 }
 
 function resetFilters() {
+  document.getElementById('filterChannel').value = 'all';
   document.getElementById('filterAccount').value = 'all';
   document.getElementById('filterRMC').value = 'all';
   populateFPOptions();
@@ -4044,6 +4321,7 @@ function filterSummaryText() {
   var from = document.getElementById('filterFrom').value;
   var to = document.getElementById('filterTo').value;
   var camps = getSelectedCampaigns();
+  if (getChannel() !== 'all') parts.push('Channel: ' + (getChannel() === 'google' ? 'Google Ads' : 'Meta'));
   parts.push('Region: ' + (acc === 'all' ? 'All' : shortName(acc)));
   parts.push('RMC: ' + (rmc === 'all' ? 'All' : rmc));
   if (getFPValue() !== 'all') parts.push('Franchise Partner: ' + getFPValue());
@@ -4054,21 +4332,21 @@ function filterSummaryText() {
 
 function downloadPDF() {
   if (printRestore) return;
-  var saved = { t: tableExpanded, s: simExpanded, p: paceExpanded, m: metaExpanded };
+  var saved = { t: tableExpanded, s: simExpanded, p: paceExpanded, m: metaExpanded, c: siteSpendExpanded };
   var addedImgs = [];
   printRestore = function() {
     addedImgs.forEach(function(im) { if (im.parentNode) im.parentNode.removeChild(im); });
-    tableExpanded = saved.t; simExpanded = saved.s; paceExpanded = saved.p; metaExpanded = saved.m;
-    renderTable(); renderSimTable(); renderPaceTable(); renderMetaTable();
+    tableExpanded = saved.t; simExpanded = saved.s; paceExpanded = saved.p; metaExpanded = saved.m; siteSpendExpanded = saved.c;
+    renderTable(); renderSimTable(); renderPaceTable(); renderMetaTable(); renderChannelViews();
     printRestore = null;
   };
 
   // show every row of the tables on the tab being printed
-  if (activeTab === 'overview') tableExpanded = true;
+  if (activeTab === 'overview') { tableExpanded = true; siteSpendExpanded = true; }
   if (activeTab === 'recommended') simExpanded = true;
   if (activeTab === 'budget') paceExpanded = true;
   if (activeTab === 'meta') metaExpanded = true;
-  renderTable(); renderSimTable(); renderPaceTable(); renderMetaTable();
+  renderTable(); renderSimTable(); renderPaceTable(); renderMetaTable(); renderChannelViews();
 
   // charts -> images
   if (activeTab === 'overview') {
@@ -4084,7 +4362,7 @@ function downloadPDF() {
     }
   }
 
-  document.getElementById('phTitle').textContent = 'Google Ads Performance — ' + TAB_TITLES[activeTab];
+  document.getElementById('phTitle').textContent = 'Digital Marketing Performance — ' + TAB_TITLES[activeTab];
   document.getElementById('phMeta').textContent =
     filterSummaryText() + '\n' + 'Generated ' + new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
   document.getElementById('phMeta').style.whiteSpace = 'pre-line';
