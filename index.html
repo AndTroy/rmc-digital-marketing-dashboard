@@ -2580,12 +2580,13 @@ function renderComboCard(a) {
       var im = side === 'g' ? x.gi : (side === 'm' ? x.mi : x.gi + x.mi);
       return im > 0 ? round2(sp / im * 1000) : null;
     }
+    if (side === 'c') return round2(x[MM.g] + x[MM.m]);
     return round2(x[side === 'g' ? MM.g : MM.m]);
   }
   var ds = [];
   if (a.useG) ds.push({ type: 'bar', label: 'Google Ads', data: months.map(function(m) { return val(m, 'g'); }), backgroundColor: C_RED_A, borderColor: C_RED, borderWidth: 1, borderRadius: 3 });
   if (a.useM) ds.push({ type: 'bar', label: 'Meta', data: months.map(function(m) { return val(m, 'm'); }), backgroundColor: C_BLACK_A, borderColor: C_BLACK, borderWidth: 1, borderRadius: 3 });
-  if (MM.ratio && a.useG && a.useM) {
+  if (a.useG && a.useM) {
     ds.push({ type: 'line', label: 'Combined', data: months.map(function(m) { return val(m, 'c'); }), borderColor: C_DARKRED, backgroundColor: C_DARKRED, borderWidth: 2.5, pointRadius: 4, tension: 0.3, spanGaps: true });
   }
   var opts = baseOpts(MM.cur);
@@ -2597,7 +2598,6 @@ function renderComboCard(a) {
       ? '$' + Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
       : Math.round(v).toLocaleString());
   };
-  if (!MM.ratio) { opts.scales.x.stacked = true; opts.scales.y.stacked = true; }
   opts.scales.y.ticks.callback = function(v) {
     if (MM.ratio) return '$' + Number(v).toFixed(2);
     return MM.cur ? '$' + numFmt(v) : numFmt(v);
