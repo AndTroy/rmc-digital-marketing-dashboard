@@ -277,7 +277,9 @@
       color: var(--text-gray); margin: 4px 0 10px;
     }
     .kpi-grid.four { grid-template-columns: repeat(4, 1fr); }
+    .kpi-grid.two { grid-template-columns: repeat(2, 1fr); }
     @media (max-width: 900px) { .kpi-grid.four { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 560px) { .kpi-grid.two { grid-template-columns: 1fr; } }
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
@@ -967,6 +969,8 @@
         <div class="table-title" id="comboTitle">Digital Marketing Summary</div>
       </div>
       <div class="kpi-grid four" id="comboKpis"></div>
+      <div class="channel-label" style="margin-top:0">Results by channel</div>
+      <div class="kpi-grid two" id="resultKpis"></div>
       <div class="chart-card" style="box-shadow:none; padding:8px 0 0">
         <div class="chart-title">
           <span class="chart-title-dot"></span>
@@ -2189,6 +2193,7 @@ function togglePaceExpand() { paceExpanded = !paceExpanded; renderPaceTable(); }
 var META_CSV_URL = 'https://docs.google.com/spreadsheets/d/1baKamn0v1sluXkgT3Ty_m00hROJV4s7JcvGf2gGSwz0/gviz/tq?tqx=out:csv&headers=1&sheet=Meta+Performance';
 var metaData = [];        // site rows
 var metaNational = [];    // NATIONAL rows
+var metaHasFmf = false;   // true once the Meta feed has an "FMF Claims" column
 var metaNonUsd = 0;       // rows skipped because the account is not in USD
 var metaPulledAt = '';
 var metaExpanded = false;
@@ -2209,6 +2214,7 @@ function loadMetaData() {
       // Guard: a missing tab can come back as some other sheet entirely.
       if (f.indexOf('Site ID') === -1 || f.indexOf('Spend') === -1 ||
           f.indexOf('Impressions') === -1 || f.indexOf('Allocation') === -1) throw new Error('feed tab not found');
+      metaHasFmf = f.indexOf('FMF Claims') !== -1;
       metaData = []; metaNational = []; metaNonUsd = 0; metaPulledAt = '';
       parsed.data.forEach(function(r) {
         var sid = (r['Site ID'] || '').trim();
@@ -2225,7 +2231,8 @@ function loadMetaData() {
           jira:   (r['Jira Task'] || '').trim(),
           spend:  paceNum(r['Spend']) || 0,
           imps:   paceNum(r['Impressions']) || 0,
-          clicks: paceNum(r['Link Clicks']) || 0
+          clicks: paceNum(r['Link Clicks']) || 0,
+          fmf:    metaHasFmf ? (paceNum(r['FMF Claims']) || 0) : 0
         };
         var pulled = (r['Pulled At'] || '').trim();
         if (pulled > metaPulledAt) metaPulledAt = pulled;
@@ -2472,10 +2479,10 @@ function channelAgg() {
     ch: ch, useG: useG, useM: useM, unscoped: unscoped,
     campsExcludedMeta: ch !== 'google' && campsSel,
     metaMissing: ch !== 'google' && !campsSel && !metaLoaded,
-    g: { spend: 0, imps: 0, clicks: 0 }, m: { spend: 0, imps: 0, clicks: 0 },
+    g: { spend: 0, imps: 0, clicks: 0, sv: 0 }, m: { spend: 0, imps: 0, clicks: 0, fmf: 0 },
     months: {}, sites: {}, gOther: 0, mNational: 0
   };
-  function mon(k) { return out.months[k] || (out.months[k] = { g: 0, m: 0, gi: 0, mi: 0, gc: 0, mc: 0 }); }
+  function mon(k) { return out.months[k] || (out.months[k] = { g: 0, m: 0, gi: 0, mi: 0, gc: 0, mc: 0, gsv: 0, mf: 0 }); }
   function site(sid, region) {
     var s = out.sites[sid] || (out.sites[sid] = { siteId: sid, region: '', g: 0, m: 0 });
     if (region && !s.region) s.region = region;
@@ -2485,7 +2492,9 @@ function channelAgg() {
     filteredData.forEach(function(r) {
       var c = parseFloat(r['Cost']) || 0, i = parseFloat(r['Impressions']) || 0, k = parseFloat(r['Clicks']) || 0;
       out.g.spend += c; out.g.imps += i; out.g.clicks += k;
-      var mg = mon(norm(r['Month'])); mg.g += c; mg.gi += i; mg.gc += k;
+      var sv = parseFloat(r['Store Visits']) || 0;
+      out.g.sv += sv;
+      var mg = mon(norm(r['Month'])); mg.g += c; mg.gi += i; mg.gc += k; mg.gsv += sv;
       var sid = getSiteId(r['Campaign Name'] || '');
       if (sid) site(sid, shortName(r['Account Name'] || '')).g += c; else out.gOther += c;
     });
@@ -2503,14 +2512,16 @@ function channelAgg() {
       var region = regionOf(r.siteId);
       if (accRegion && region.toLowerCase() !== accRegion) return;
       out.m.spend += r.spend; out.m.imps += r.imps; out.m.clicks += r.clicks;
-      var mm = mon(r.month); mm.m += r.spend; mm.mi += r.imps; mm.mc += r.clicks;
+      out.m.fmf += r.fmf;
+      var mm = mon(r.month); mm.m += r.spend; mm.mi += r.imps; mm.mc += r.clicks; mm.mf += r.fmf;
       site(r.siteId, region).m += r.spend;
     });
     if (unscoped) {
       metaNational.forEach(function(r) {
         if (!inM(r)) return;
         out.m.spend += r.spend; out.m.imps += r.imps; out.m.clicks += r.clicks;
-        var mn = mon(r.month); mn.m += r.spend; mn.mi += r.imps; mn.mc += r.clicks;
+        out.m.fmf += r.fmf;
+        var mn = mon(r.month); mn.m += r.spend; mn.mi += r.imps; mn.mc += r.clicks; mn.mf += r.fmf;
         out.mNational += r.spend;
       });
     }
@@ -2550,15 +2561,37 @@ function renderComboCard(a) {
              ' &middot; Meta ' + (a.m.imps > 0 ? '$' + fmt$(a.m.spend / a.m.imps * 1000) : '&mdash;')
            : (a.useG ? 'Google Ads only' : (a.useM ? 'Meta only' : '&mdash;'))]
   ];
+  // a selected metric that the Channel filter has hidden falls back to spend
+  if ((comboMetric === 'sv' && !a.useG) || (comboMetric === 'fmf' && a.ch === 'google')) comboMetric = 'spend';
+  function kpiCardHtml(cls, label, value, subText, key) {
+    var on = key === comboMetric;
+    return '<div class="kpi-card ' + cls + ' selectable' + (on ? ' selected' : '') + '" role="button" tabindex="0" aria-pressed="' + (on ? 'true' : 'false') + '" ' +
+      'title="Show ' + label + ' by month in the chart" onclick="setComboMetric(\'' + key + '\')" ' +
+      'onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();setComboMetric(\'' + key + '\')}">' +
+      '<div class="kpi-label">' + label + '</div>' +
+      '<div class="kpi-value">' + value + '</div><div class="kpi-sub">' + subText + '</div></div>';
+  }
   var keys = ['spend', 'imps', 'clicks', 'cpm'];
   document.getElementById('comboKpis').innerHTML = cards.map(function(c, idx) {
-    var on = keys[idx] === comboMetric;
-    return '<div class="kpi-card ' + c[0] + ' selectable' + (on ? ' selected' : '') + '" role="button" tabindex="0" aria-pressed="' + (on ? 'true' : 'false') + '" ' +
-      'title="Show ' + c[1] + ' by month in the chart" onclick="setComboMetric(\'' + keys[idx] + '\')" ' +
-      'onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();setComboMetric(\'' + keys[idx] + '\')}">' +
-      '<div class="kpi-label">' + c[1] + '</div>' +
-      '<div class="kpi-value">' + c[2] + '</div><div class="kpi-sub">' + c[3] + '</div></div>';
+    return kpiCardHtml(c[0], c[1], c[2], c[3], keys[idx]);
   }).join('');
+
+  // channel-specific results: Store Visits for Google Ads, FMF Claims for Meta
+  var rc = [];
+  if (a.ch !== 'meta') {
+    var cpv = a.g.sv > 0 ? a.g.spend / a.g.sv : null;
+    rc.push(kpiCardHtml('highlight', 'Store Visits &middot; Google Ads', numFmt(Math.round(a.g.sv)),
+      cpv === null ? 'Reported (&divide;2 from Google Ads)' : '$' + fmt$(cpv) + ' per visit', 'sv'));
+  }
+  if (a.ch !== 'google') {
+    var fVal = '&mdash;', fSub;
+    if (!metaHasFmf) fSub = 'Not connected yet';
+    else if (a.campsExcludedMeta) fSub = 'Left out by the Campaign filter';
+    else if (!a.useM) fSub = 'Meta data unavailable';
+    else { fVal = numFmt(Math.round(a.m.fmf)); fSub = a.m.fmf > 0 ? '$' + fmt$(a.m.spend / a.m.fmf) + ' per claim' : 'No claims in this range'; }
+    rc.push(kpiCardHtml('highlight', 'FMF Claims &middot; Meta', fVal, fSub, 'fmf'));
+  }
+  document.getElementById('resultKpis').innerHTML = rc.join('');
 
   document.getElementById('comboTitle').textContent =
     a.ch === 'google' ? 'Google Ads Summary' : (a.ch === 'meta' ? 'Meta Summary' : 'Digital Marketing Summary — Google Ads + Meta');
@@ -2570,9 +2603,11 @@ function renderComboCard(a) {
     spend:  { name: 'Spend',       g: 'g',  m: 'm',  cur: true },
     imps:   { name: 'Impressions', g: 'gi', m: 'mi', cur: false },
     clicks: { name: 'Clicks',      g: 'gc', m: 'mc', cur: false },
-    cpm:    { name: 'Avg CPM',     ratio: true, cur: true }
+    cpm:    { name: 'Avg CPM',     ratio: true, cur: true },
+    sv:     { name: 'Store Visits', g: 'gsv', only: 'g', cur: false, title: 'Monthly Store Visits (Google Ads)' },
+    fmf:    { name: 'FMF Claims',   m: 'mf',  only: 'm', cur: false, title: 'Monthly FMF Claims (Meta)' }
   }[comboMetric] || { name: 'Spend', g: 'g', m: 'm', cur: true };
-  document.getElementById('comboChartTitle').textContent = 'Monthly ' + MM.name + ' by Channel';
+  document.getElementById('comboChartTitle').textContent = MM.title || ('Monthly ' + MM.name + ' by Channel');
   function val(m, side) {
     var x = a.months[m];
     if (MM.ratio) {
@@ -2584,9 +2619,9 @@ function renderComboCard(a) {
     return round2(x[side === 'g' ? MM.g : MM.m]);
   }
   var ds = [];
-  if (a.useG) ds.push({ type: 'bar', label: 'Google Ads', data: months.map(function(m) { return val(m, 'g'); }), backgroundColor: C_RED_A, borderColor: C_RED, borderWidth: 1, borderRadius: 3 });
-  if (a.useM) ds.push({ type: 'bar', label: 'Meta', data: months.map(function(m) { return val(m, 'm'); }), backgroundColor: C_BLACK_A, borderColor: C_BLACK, borderWidth: 1, borderRadius: 3 });
-  if (a.useG && a.useM) {
+  if (a.useG && MM.only !== 'm') ds.push({ type: 'bar', label: 'Google Ads', data: months.map(function(m) { return val(m, 'g'); }), backgroundColor: C_RED_A, borderColor: C_RED, borderWidth: 1, borderRadius: 3 });
+  if (a.useM && MM.only !== 'g') ds.push({ type: 'bar', label: 'Meta', data: months.map(function(m) { return val(m, 'm'); }), backgroundColor: C_BLACK_A, borderColor: C_BLACK, borderWidth: 1, borderRadius: 3 });
+  if (a.useG && a.useM && !MM.only) {
     ds.push({ type: 'line', label: 'Combined', data: months.map(function(m) { return val(m, 'c'); }), borderColor: C_DARKRED, backgroundColor: C_DARKRED, borderWidth: 2.5, pointRadius: 4, tension: 0.3, spanGaps: true });
   }
   var opts = baseOpts(MM.cur);
@@ -2608,6 +2643,7 @@ function renderComboCard(a) {
   });
 
   var notes = [];
+  if (comboMetric === 'fmf' && !metaHasFmf) notes.push('FMF Claims for Meta aren&rsquo;t connected yet, so this chart is empty. It will fill in once the Meta feed includes an &ldquo;FMF Claims&rdquo; column.');
   if (a.metaMissing) notes.push('Meta data isn&rsquo;t available right now, so only Google Ads is shown.');
   if (a.campsExcludedMeta) notes.push('A Campaign filter is on. It applies to Google Ads only, so Meta is left out.');
   if (a.useM && !a.unscoped) notes.push('National Meta campaigns are left out while a Region, RMC or Franchise Partner filter is on.');
