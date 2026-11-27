@@ -2064,7 +2064,6 @@ function renderSimTable() {
    Needed Daily Spend = (Total Budget - Spend To Date) / Days Left.
 ================================================================ */
 var PACE_CSV_URL = 'https://docs.google.com/spreadsheets/d/1qec_c9vZUX0XexyWEa4yAAn_4bWSaX4KUAjlpnUR7N8/gviz/tq?tqx=out:csv&headers=1&sheet=Budget+Tracker+Feed';
-var PACE_TOLERANCE = 2.00;   // Daily Gap cell is colored when |current - needed| is more than this ($/day); "Off pace" itself follows Status (Under/Over)
 var paceData = [];
 var paceAsOf = '';
 var paceExpanded = false;
@@ -2210,11 +2209,13 @@ function renderPaceTable() {
     var gapTxt = '&mdash;', gapCls = '';
     if (r.gap !== null) {
       gapTxt = (r.gap > 0 ? '+' : r.gap < 0 ? '&minus;' : '') + '$' + fmt$(Math.abs(r.gap));
-      if (r.gapAbs > PACE_TOLERANCE + 1e-9) gapCls = r.gap > 0 ? ' pace-gap-high' : ' pace-gap-low';
+      // colored only when the projection is outside 90%-110% of budget (the Status rule)
+      if (r.status === 'Over') gapCls = ' pace-gap-high';
+      else if (r.status === 'Under') gapCls = ' pace-gap-low';
     }
     var gapTitle = '';
-    if (gapCls === ' pace-gap-high') gapTitle = 'Daily budget is above what is needed to finish the month on plan';
-    else if (gapCls === ' pace-gap-low') gapTitle = 'Daily budget is below what is needed to finish the month on plan';
+    if (gapCls === ' pace-gap-high') gapTitle = 'Projected to finish above 110% of budget: the daily budget is above what is needed';
+    else if (gapCls === ' pace-gap-low') gapTitle = 'Projected to finish below 90% of budget: the daily budget is below what is needed';
     var badge = r.status === 'On track' ? 'pace-ok' : r.status === 'Under' ? 'pace-under' : r.status === 'Over' ? 'pace-over' : 'pace-na';
     html += '<tr>' +
       '<td>' + esc(r.siteId) + '</td>' +
@@ -2284,7 +2285,7 @@ function renderPaceTable() {
   document.getElementById('paceNote').innerHTML =
     '<strong>Needed Daily Spend</strong> = (Total Budget &minus; Spend To Date) &divide; Days Left, using Google Ads spend through yesterday. ' +
     '<strong>Daily Gap</strong> is Current Daily Budget minus Needed Daily Spend: a plus means the daily budget is higher than needed to finish the month on plan, ' +
-    'a minus means it is lower. The gap is colored when it is more than $' + PACE_TOLERANCE.toFixed(2) + ' either way, as a hint about which direction to adjust, and rows are sorted with the biggest gaps first. ' +
+    'a minus means it is lower. The gap is colored only when a site is projected outside 90%&ndash;110% of budget (the same rule as Status), and rows are sorted with the biggest gaps first. ' +
     '<strong>Status</strong> compares projected month-end spend to the total budget: Under below 90%, Over above 110%. ' +
     '<strong>Off pace</strong> counts the sites whose Status is Under or Over. ' +
     'Google can spend up to 2&times; a campaign&rsquo;s daily budget on any single day, so month-end spend is capped at roughly 30.4&times; the daily budget rather than being exact each day. ' +
