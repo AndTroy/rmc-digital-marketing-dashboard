@@ -955,12 +955,12 @@
       <button class="tab-btn active" role="tab" id="tabBtn-overview" data-tab="overview" aria-selected="true" onclick="showTab('overview')">Digital Overview</button>
       <button class="tab-btn" role="tab" id="tabBtn-google" data-tab="google" aria-selected="false" onclick="showGroup('google')">Google Ads</button>
       <button class="tab-btn" role="tab" id="tabBtn-meta" data-tab="meta" aria-selected="false" onclick="showGroup('meta')">Meta</button>
-      <button class="tab-btn" role="tab" id="tabBtn-notes" data-tab="notes" aria-selected="false" onclick="showTab('notes')">Addl. Notes</button>
     </div>
     <div class="sub-tab-bar" id="subTabBar" role="tablist" aria-label="Google Ads sections" style="display:none">
       <button class="tab-btn active" role="tab" id="subBtn-google" aria-selected="true" onclick="showTab('google')">Summary</button>
       <button class="tab-btn" role="tab" id="subBtn-recommended" aria-selected="false" onclick="showTab('recommended')">Recommended Spend</button>
       <button class="tab-btn" role="tab" id="subBtn-budget" aria-selected="false" onclick="showTab('budget')">Budget Tracking</button>
+      <button class="tab-btn" role="tab" id="subBtn-notes" aria-selected="false" onclick="showTab('notes')">Additional Notes</button>
     </div>
     </div>
 
@@ -1232,6 +1232,8 @@
 
     <!-- TAB: ADDITIONAL NOTES -->
     <div class="tab-panel" id="tab-notes" data-tab="notes" role="tabpanel">
+
+    <div class="google-note">Channel is set to Meta, so there is no Google Ads data to show. Change Channel to &ldquo;All Channels&rdquo; or &ldquo;Google Ads&rdquo; to see it.</div>
 
     <!-- REGIONAL SEASONALITY INDEX (PROVISIONAL, display-only) -->
     <div class="table-card" id="seasonCard" data-static="1">
@@ -2569,7 +2571,7 @@ function renderChannelViews() {
   var hideG = a.ch === 'meta';
   var gEls = document.querySelectorAll('[data-channel="google"]');
   for (var i = 0; i < gEls.length; i++) gEls[i].classList.toggle('chan-hidden', hideG);
-  ['google','recommended','budget'].forEach(function(id) { var pn = document.getElementById('tab-' + id); if (pn) pn.classList.toggle('chan-off', hideG); });
+  ['google','recommended','budget','notes'].forEach(function(id) { var pn = document.getElementById('tab-' + id); if (pn) pn.classList.toggle('chan-off', hideG); });
   renderComboCard(a);
   renderSiteSpend(a);
   setTimeout(function() {
@@ -4367,12 +4369,12 @@ var TAB_TITLES = {
   recommended: 'Google Ads — Recommended Additional Spend',
   budget: 'Google Ads — Budget Tracking',
   meta: 'Meta (Facebook & Instagram)',
-  notes: 'Additional Notes'
+  notes: 'Google Ads — Additional Notes'
 };
 var activeTab = 'overview';
 // top-level tabs and the views (sub-tabs) each one holds
-var TAB_GROUPS = { overview: ['overview'], google: ['google', 'recommended', 'budget'], meta: ['meta'], notes: ['notes'] };
-var lastSub = { overview: 'overview', google: 'google', meta: 'meta', notes: 'notes' };
+var TAB_GROUPS = { overview: ['overview'], google: ['google', 'recommended', 'budget', 'notes'], meta: ['meta'] };
+var lastSub = { overview: 'overview', google: 'google', meta: 'meta' };
 function groupOf(view) {
   for (var g in TAB_GROUPS) if (TAB_GROUPS[g].indexOf(view) !== -1) return g;
   return 'overview';
@@ -4415,7 +4417,7 @@ function showTab(id, noHash) {
   if (subBar) {
     var subs = TAB_GROUPS[grp];
     subBar.style.display = subs.length > 1 ? 'flex' : 'none';
-    ['google', 'recommended', 'budget'].forEach(function(v) {
+    ['google', 'recommended', 'budget', 'notes'].forEach(function(v) {
       var b = document.getElementById('subBtn-' + v);
       if (b) b.style.display = subs.indexOf(v) !== -1 ? '' : 'none';
     });
