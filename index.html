@@ -1116,6 +1116,49 @@
       <div class="expand-wrap" id="tableExpandWrap"></div>
     </div>
 
+
+    <!-- GOOGLE — BRAND FUND & AGENCY CAMPAIGNS BY SITE -->
+    <div class="table-card" id="gbaCard" style="display:none">
+      <div class="table-header-row" style="flex-wrap:wrap; gap:10px">
+        <div class="table-title">Google Ads &mdash; Brand Fund &amp; Agency Campaigns by Site</div>
+        <div class="pace-controls">
+          <select class="table-search" id="gbaSource" onchange="gbaExpanded=false; renderGbaTable()" title="Which Google Ads account the spend came from">
+            <option value="all">Brand Fund + Agency</option>
+            <option value="Brand Fund">Brand Fund only</option>
+            <option value="Agency">Agency only</option>
+          </select>
+          <input type="text" class="table-search" id="gbaSearch" placeholder="Search site or region&hellip;" oninput="gbaExpanded=false; renderGbaTable()">
+        </div>
+      </div>
+      <div class="pace-stale" id="gbaStale" style="display:none"></div>
+      <div class="sim-summary" id="gbaSummary"></div>
+      <table id="gbaTable">
+        <thead>
+          <tr>
+            <th onclick="sortGbaBy('siteId')">Site ID</th>
+            <th onclick="sortGbaBy('region')">Region</th>
+            <th onclick="sortGbaBy('source')">Source</th>
+            <th onclick="sortGbaBy('camps')" style="text-align:right">Campaigns</th>
+            <th onclick="sortGbaBy('spend')" style="text-align:right">Spend</th>
+            <th onclick="sortGbaBy('imps')" style="text-align:right">Impressions</th>
+            <th onclick="sortGbaBy('clicks')" style="text-align:right">Clicks</th>
+            <th onclick="sortGbaBy('cpm')" style="text-align:right">CPM</th>
+            <th onclick="sortGbaBy('ctr')" style="text-align:right">CTR</th>
+            <th onclick="sortGbaBy('sv')" style="text-align:right">Store Visits</th>
+            <th onclick="sortGbaBy('cpv')" style="text-align:right">Cost / Visit</th>
+            <th onclick="sortGbaBy('fmf')" style="text-align:right">FMF Claims</th>
+            <th onclick="sortGbaBy('cpf')" style="text-align:right">Cost per FMF</th>
+            <th onclick="sortGbaBy('splitPct')" style="text-align:right" title="Share of this site's spend that comes from campaigns covering several sites, split evenly across them">% From Split Campaigns</th>
+          </tr>
+        </thead>
+        <tbody id="gbaBody"></tbody>
+      </table>
+      <div class="table-footer" id="gbaFooter"></div>
+      <div class="expand-wrap" id="gbaExpandWrap"></div>
+      <div id="gbaNatWrap"></div>
+      <div class="sim-note" id="gbaNote"></div>
+    </div>
+
     </div><!-- /tab-google -->
 
     <!-- TAB: RECOMMENDED SPEND -->
@@ -1210,6 +1253,9 @@
       <div class="table-header-row" style="flex-wrap:wrap; gap:10px">
         <div class="table-title">Meta (Facebook &amp; Instagram) &mdash; Local Campaign Performance</div>
         <div class="pace-controls">
+          <select class="table-search" id="metaAccount" onchange="metaExpanded=false; renderMetaTable()" title="Which Meta ad account the spend came from (Agency vs Brand Fund and others)">
+            <option value="all">All Meta accounts</option>
+          </select>
           <input type="text" class="table-search" id="metaSearch" placeholder="Search site or region&hellip;" oninput="metaExpanded=false; renderMetaTable()">
         </div>
       </div>
@@ -1220,12 +1266,15 @@
           <tr>
             <th onclick="sortMetaBy('siteId')">Site ID</th>
             <th onclick="sortMetaBy('region')">Region</th>
-            <th onclick="sortMetaBy('camps')" style="text-align:right">Campaigns</th>
+            <th onclick="sortMetaBy('camps')" style="text-align:right" title="Campaigns, or ad sets for Local Meta Campaigns (each ad set is one site)">Campaigns / Ad Sets</th>
             <th onclick="sortMetaBy('spend')" style="text-align:right">Spend</th>
             <th onclick="sortMetaBy('imps')" style="text-align:right">Impressions</th>
             <th onclick="sortMetaBy('clicks')" style="text-align:right">Link Clicks</th>
             <th onclick="sortMetaBy('cpm')" style="text-align:right">CPM</th>
             <th onclick="sortMetaBy('ctr')" style="text-align:right">Link CTR</th>
+            <th onclick="sortMetaBy('fmf')" style="text-align:right">FMF Claims</th>
+            <th onclick="sortMetaBy('cpf')" style="text-align:right">Cost per FMF</th>
+            <th onclick="sortMetaBy('creatives')" style="text-align:right" title="Ads delivering right now (a snapshot as of the last refresh). Ad sets count their own ads; a campaign shared by several sites shows its full ad count at each site.">Active Creatives</th>
             <th onclick="sortMetaBy('splitPct')" style="text-align:right" title="Share of this site's Meta spend that comes from campaigns covering several sites, split evenly across them">% From Split Campaigns</th>
           </tr>
         </thead>
@@ -1279,6 +1328,24 @@
         <strong>How to use this:</strong> when a region underperforms in the fall, check the Transparency Center (election ads, filter by state and date) for heavy election advertising in that region before changing spend. Once the fall months have fully attributed (about January 2027), compare Sep&ndash;Oct 2026 with Sep&ndash;Oct 2025 by region to see how much of the dip is political.<br>
         <strong>Limits:</strong> the Transparency Center lists verified election advertisers and gives spend and impression ranges, not our auction costs, and it was not queried to build this card. Dates and the spend forecast come from public election calendars and industry reports (AdImpact via press coverage); verify before quoting externally.
       </div>
+    </div>
+
+
+    <!-- WHERE THE NUMBERS COME FROM (static reference) -->
+    <div class="table-card" id="sourcesCard" data-static="1">
+      <div class="table-header-row">
+        <div class="table-title">Where the Numbers Come From</div>
+      </div>
+      <table id="sourcesTable">
+        <thead><tr><th>Section</th><th>Source</th><th>What to know</th></tr></thead>
+        <tbody>
+          <tr><td>Google Ads &mdash; main tables and summary</td><td>Regional Local Brand Fund accounts (Performance Max)</td><td>Store visits are shown halved for reporting; the raw Google Ads numbers stay in the data.</td></tr>
+          <tr><td>Google Ads &mdash; Brand Fund &amp; Agency table</td><td>Brand Fund and Agency Google Ads accounts, refreshed each morning</td><td>Campaigns naming several sites are split evenly across them, so those site figures are allocations. Regional and national campaigns (regional Search, national video, market-level Search) are listed separately and ignore the Region and RMC filters. Cost per FMF = spend &divide; VideoSkipped + VideoCompleted conversions.</td></tr>
+          <tr><td>Meta table</td><td>Meta ad accounts, refreshed each morning</td><td>The Local Meta Campaigns are split by site from the ad set names. FMF Claims are the video skipped and video viewed events. Active Creatives is the number of ads delivering at the last refresh. Use the account filter to separate Agency from the other Meta accounts. Meta has no store-visit signal.</td></tr>
+          <tr><td>Digital Overview</td><td>Google Ads (regional + Brand Fund + Agency) and Meta</td><td>Store visits and cost per store visit are Google Ads only. National and regional campaigns are included only while no Region, RMC or Franchise Partner filter is set. A Google campaign filter narrows the regional Performance Max data only.</td></tr>
+          <tr><td>Region on site tables</td><td>Budget feeds, then the regional account that runs the site&rsquo;s Google campaigns</td><td>A site with no regional campaign and no budget-feed row shows a dash and is hidden when a Region is selected.</td></tr>
+        </tbody>
+      </table>
     </div>
 
     </div><!-- /tab-notes -->
@@ -1783,6 +1850,7 @@ function initDashboard() {
   loadSimData();
   loadPaceData();
   loadMetaData();
+  loadGbaData();
 }
 
 
@@ -2325,6 +2393,7 @@ var META_CSV_URL = 'https://docs.google.com/spreadsheets/d/1baKamn0v1sluXkgT3Ty_
 var metaData = [];        // site rows
 var metaNational = [];    // NATIONAL rows
 var metaHasFmf = false;   // true once the Meta feed has an "FMF Claims" column
+var metaHasCreatives = false;   // true once the feed has an "Active Creatives" column
 var metaNonUsd = 0;       // rows skipped because the account is not in USD
 var metaPulledAt = '';
 var metaExpanded = false;
@@ -2346,6 +2415,7 @@ function loadMetaData() {
       if (f.indexOf('Site ID') === -1 || f.indexOf('Spend') === -1 ||
           f.indexOf('Impressions') === -1 || f.indexOf('Allocation') === -1) throw new Error('feed tab not found');
       metaHasFmf = f.indexOf('FMF Claims') !== -1;
+      metaHasCreatives = f.indexOf('Active Creatives') !== -1;
       metaData = []; metaNational = []; metaNonUsd = 0; metaPulledAt = '';
       parsed.data.forEach(function(r) {
         var sid = (r['Site ID'] || '').trim();
@@ -2356,8 +2426,11 @@ function loadMetaData() {
         var row = {
           month:  norm(r['Month']),
           siteId: sid,
+          account: (r['Account'] || '').trim(),
           alloc:  (r['Allocation'] || '').trim(),
           campId: (r['Campaign ID'] || '').trim(),
+          adSetId: (r['Ad Set ID'] || '').trim(),
+          creatives: metaHasCreatives ? (paceNum(r['Active Creatives']) || 0) : 0,
           camp:   (r['Campaign Name'] || '').trim(),
           campClean: cleanMetaCampaignName((r['Campaign Name'] || '').trim()),
           jira:   (r['Jira Task'] || '').trim(),
@@ -2370,6 +2443,13 @@ function loadMetaData() {
         if (pulled > metaPulledAt) metaPulledAt = pulled;
         if (isSite) metaData.push(row); else metaNational.push(row);
       });
+      (function() {
+        var sel = document.getElementById('metaAccount'), seen = {}, keep = sel.value;
+        metaData.concat(metaNational).forEach(function(r) { if (r.account) seen[r.account] = true; });
+        sel.innerHTML = '<option value="all">All Meta accounts</option>' + Object.keys(seen).sort().map(function(a) {
+          return '<option value="' + esc(a) + '">' + esc(a) + ' account</option>'; }).join('');
+        if (keep && seen[keep]) sel.value = keep;
+      })();
       indexMetaCampaigns();
       buildMetaCampaignOptions(document.getElementById('metaCampaignSearch').value);
       if (metaData.length || metaNational.length) {
@@ -2383,7 +2463,7 @@ function loadMetaData() {
       document.getElementById('metaCard').style.display = 'block';
       document.getElementById('metaSummary').style.display = 'none';
       document.getElementById('metaBody').innerHTML =
-        '<tr><td colspan="9" style="padding:20px; color:var(--text-gray); line-height:1.7">' +
+        '<tr><td colspan="12" style="padding:20px; color:var(--text-gray); line-height:1.7">' +
         'Could not load Meta performance data (' + esc(e.message || 'network error') + ').<br>' +
         'The Meta Performance Feed sheet must be shared as &ldquo;Anyone with the link: Viewer&rdquo;.</td></tr>';
     });
@@ -2396,13 +2476,23 @@ function sortMetaBy(col) {
 }
 
 // Region for a site, borrowed from the simulator / pacing feeds (the Meta feed carries no region).
+var regionFallback = null, regionFallbackN = -1;
 function metaRegionOf(siteId) {
   var i, list = [paceData, simData];
   for (var k = 0; k < list.length; k++) {
     var arr = list[k] || [];
     for (i = 0; i < arr.length; i++) if (arr[i].siteId === siteId && arr[i].region) return arr[i].region;
   }
-  return '';
+  // Fallback: the regional account that runs the site's Google Ads campaigns (covers sites that only
+  // have Meta, Brand Fund or Agency spend but a Performance Max campaign in a regional account).
+  if (regionFallbackN !== rawData.length) {
+    regionFallback = {}; regionFallbackN = rawData.length;
+    rawData.forEach(function(r) {
+      var sid = getSiteId(r['Campaign Name'] || '');
+      if (sid && !regionFallback[sid]) { var rg = shortName(r['Account Name'] || ''); if (rg) regionFallback[sid] = rg; }
+    });
+  }
+  return regionFallback[siteId] || '';
 }
 
 function toggleMetaExpand() { metaExpanded = !metaExpanded; renderMetaTable(); }
@@ -2421,7 +2511,8 @@ function renderMetaTable() {
   var accRegion = acc !== 'all' ? shortName(acc).toLowerCase() : null;
   var rmcSites = getScopeSites();
   var metaCamps = getSelectedMetaCampaigns();
-  function campOk(r) { return !metaCamps.length || metaCamps.indexOf(r.campClean) !== -1; }
+  var metaAcct = document.getElementById('metaAccount') ? document.getElementById('metaAccount').value : 'all';
+  function campOk(r) { return (metaAcct === 'all' || r.account === metaAcct) && (!metaCamps.length || metaCamps.indexOf(r.campClean) !== -1); }
 
   // Region lookups once per render
   var regionCache = {};
@@ -2440,16 +2531,20 @@ function renderMetaTable() {
     var region = regionOf(r.siteId);
     if (accRegion && region.toLowerCase() !== accRegion) return;
     if (q && r.siteId.toLowerCase().indexOf(q) === -1 && region.toLowerCase().indexOf(q) === -1) return;
-    var a = by[r.siteId] || (by[r.siteId] = { siteId: r.siteId, region: region, camps: {}, spend: 0, imps: 0, clicks: 0, splitSpend: 0 });
-    a.camps[r.campId || r.camp] = true;
-    a.spend += r.spend; a.imps += r.imps; a.clicks += r.clicks;
+    var a = by[r.siteId] || (by[r.siteId] = { siteId: r.siteId, region: region, camps: {}, cr: {}, spend: 0, imps: 0, clicks: 0, fmf: 0, splitSpend: 0 });
+    var unitKey = r.adSetId || r.campId || r.camp;
+    a.camps[unitKey] = true;
+    a.cr[unitKey] = Math.max(a.cr[unitKey] || 0, r.creatives);
+    a.spend += r.spend; a.imps += r.imps; a.clicks += r.clicks; a.fmf += r.fmf;
     if (/^Split/i.test(r.alloc)) a.splitSpend += r.spend;
   });
   var rows = Object.keys(by).map(function(k) {
     var a = by[k];
     return {
       siteId: a.siteId, region: a.region, camps: Object.keys(a.camps).length,
-      spend: a.spend, imps: a.imps, clicks: a.clicks,
+      spend: a.spend, imps: a.imps, clicks: a.clicks, fmf: a.fmf,
+      cpf: (metaHasFmf && a.fmf > 0) ? a.spend / a.fmf : null,
+      creatives: Object.keys(a.cr).reduce(function(t, k) { return t + a.cr[k]; }, 0),
       cpm: a.imps > 0 ? a.spend / a.imps * 1000 : null,
       ctr: a.imps > 0 ? a.clicks / a.imps * 100 : null,
       splitPct: a.spend > 0 ? a.splitSpend / a.spend * 100 : null
@@ -2457,8 +2552,9 @@ function renderMetaTable() {
   });
 
   rows = rows.filter(function(r) { return r.spend > 0 || r.imps > 0; });
-  var tSpend = 0, tImps = 0, tClicks = 0;
-  rows.forEach(function(r) { tSpend += r.spend; tImps += r.imps; tClicks += r.clicks; });
+  var tSpend = 0, tImps = 0, tClicks = 0, tFmf = 0, tCreat = 0;
+  rows.forEach(function(r) { tSpend += r.spend; tImps += r.imps; tClicks += r.clicks; tFmf += r.fmf; tCreat += r.creatives; });
+  var tCpf = (metaHasFmf && tFmf > 0) ? tSpend / tFmf : null;
   var tCpm = tImps > 0 ? tSpend / tImps * 1000 : null;
   var tCtr = tImps > 0 ? tClicks / tImps * 100 : null;
 
@@ -2471,7 +2567,7 @@ function renderMetaTable() {
     return metaSortDir * String(va).localeCompare(String(vb));
   });
 
-  var order = ['siteId', 'region', 'camps', 'spend', 'imps', 'clicks', 'cpm', 'ctr', 'splitPct'];
+  var order = ['siteId', 'region', 'camps', 'spend', 'imps', 'clicks', 'cpm', 'ctr', 'fmf', 'cpf', 'creatives', 'splitPct'];
   var ths = document.querySelectorAll('#metaTable thead th');
   for (var i = 0; i < ths.length; i++) {
     ths[i].classList.remove('sorted-asc', 'sorted-desc');
@@ -2490,11 +2586,14 @@ function renderMetaTable() {
       '<td class="num">' + numFmt(Math.round(r.clicks)) + '</td>' +
       '<td class="num">' + (r.cpm === null ? '&mdash;' : '$' + fmt$(r.cpm)) + '</td>' +
       '<td class="num">' + (r.ctr === null ? '&mdash;' : r.ctr.toFixed(2) + '%') + '</td>' +
+      '<td class="num">' + (metaHasFmf ? numFmt(Math.round(r.fmf)) : '&mdash;') + '</td>' +
+      '<td class="num">' + (r.cpf === null ? '&mdash;' : '$' + fmt$(r.cpf)) + '</td>' +
+      '<td class="num">' + (metaHasCreatives ? numFmt(r.creatives) : '&mdash;') + '</td>' +
       '<td class="num">' + (r.splitPct === null ? '&mdash;' : (r.splitPct < 0.5 ? '0%' : r.splitPct.toFixed(0) + '%')) + '</td>' +
       '</tr>';
   });
   if (!rows.length) {
-    html = '<tr><td colspan="9" style="padding:20px; color:var(--text-gray)">No Meta spend for the current filters.</td></tr>';
+    html = '<tr><td colspan="12" style="padding:20px; color:var(--text-gray)">No Meta spend for the current filters.</td></tr>';
   } else {
     html += '<tr class="sim-total">' +
       '<td>Total</td><td>' + numFmt(rows.length) + (rows.length === 1 ? ' site' : ' sites') + '</td><td></td>' +
@@ -2503,6 +2602,9 @@ function renderMetaTable() {
       '<td class="num">' + numFmt(Math.round(tClicks)) + '</td>' +
       '<td class="num">' + (tCpm === null ? '&mdash;' : '$' + fmt$(tCpm)) + '</td>' +
       '<td class="num">' + (tCtr === null ? '&mdash;' : tCtr.toFixed(2) + '%') + '</td>' +
+      '<td class="num">' + (metaHasFmf ? numFmt(Math.round(tFmf)) : '&mdash;') + '</td>' +
+      '<td class="num">' + (tCpf === null ? '&mdash;' : '$' + fmt$(tCpf)) + '</td>' +
+      '<td class="num">' + (metaHasCreatives ? numFmt(tCreat) : '&mdash;') + '</td>' +
       '<td></td></tr>';
   }
   document.getElementById('metaBody').innerHTML = html;
@@ -2514,6 +2616,8 @@ function renderMetaTable() {
     '<div><div class="sim-stat-label">Impressions</div><div class="sim-stat-value">' + numFmt(Math.round(tImps)) + '</div></div>' +
     '<div><div class="sim-stat-label">CPM</div><div class="sim-stat-value">' + (tCpm === null ? '&mdash;' : '$' + fmt$(tCpm)) + '</div></div>' +
     '<div><div class="sim-stat-label">Link CTR</div><div class="sim-stat-value">' + (tCtr === null ? '&mdash;' : tCtr.toFixed(2) + '%') + '</div></div>' +
+    '<div><div class="sim-stat-label">FMF Claims</div><div class="sim-stat-value">' + (metaHasFmf ? numFmt(Math.round(tFmf)) : '&mdash;') + '</div></div>' +
+    '<div><div class="sim-stat-label">Cost per FMF</div><div class="sim-stat-value">' + (tCpf === null ? '&mdash;' : '$' + fmt$(tCpf)) + '</div></div>' +
     '<div><div class="sim-stat-label">Last updated</div><div class="sim-stat-value">' + (metaPulledAt ? esc(metaPulledAt.slice(0, 10)) : '&mdash;') + '</div></div>';
 
   // Stale-data warning: the feed is rewritten every morning
@@ -2586,6 +2690,227 @@ function renderMetaTable() {
     (metaNonUsd ? ' ' + metaNonUsd + ' rows from non-USD ad accounts are excluded.' : '');
 }
 
+
+/* ================================================================
+   GOOGLE ADS — BRAND FUND & AGENCY CAMPAIGNS BY SITE
+   Source: "Google BF Agency Feed" tab of the Meta Performance Feed sheet,
+   written each morning by the Ads script. One row per campaign, site and
+   month; campaigns naming several sites are split evenly across them.
+================================================================ */
+var GBA_CSV_URL = 'https://docs.google.com/spreadsheets/d/1baKamn0v1sluXkgT3Ty_m00hROJV4s7JcvGf2gGSwz0/gviz/tq?tqx=out:csv&headers=1&sheet=Google+BF+Agency+Feed';
+var gbaData = [], gbaNational = [], gbaPulledAt = '', gbaExpanded = false;
+var gbaSortCol = 'spend', gbaSortDir = -1;
+
+function loadGbaData() {
+  var ctrl = new AbortController();
+  var timer = setTimeout(function() { ctrl.abort(); }, 15000);
+  fetch(GBA_CSV_URL, { signal: ctrl.signal })
+    .then(function(res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.text();
+    })
+    .then(function(txt) {
+      clearTimeout(timer);
+      var parsed = Papa.parse(txt, { header: true, skipEmptyLines: true });
+      var f = parsed.meta && parsed.meta.fields || [];
+      if (f.indexOf('Site ID') === -1 || f.indexOf('Source') === -1 ||
+          f.indexOf('Spend') === -1 || f.indexOf('Impressions') === -1) throw new Error('feed tab not found');
+      gbaData = []; gbaNational = []; gbaPulledAt = '';
+      parsed.data.forEach(function(r) {
+        var sid = (r['Site ID'] || '').trim();
+        var isSite = /^[A-Z]{2,3}\d{2,4}$/.test(sid);
+        if (!isSite && sid !== 'NATIONAL') return;
+        var row = {
+          month: norm(r['Month']),
+          siteId: sid,
+          source: (r['Source'] || '').trim(),
+          alloc: (r['Allocation'] || '').trim(),
+          campId: (r['Campaign ID'] || '').trim(),
+          camp: (r['Campaign Name'] || '').trim(),
+          spend: paceNum(r['Spend']) || 0,
+          imps: paceNum(r['Impressions']) || 0,
+          clicks: paceNum(r['Clicks']) || 0,
+          sv: (paceNum(r['Store Visits']) || 0) / SV_DIVISOR,
+          fmf: paceNum(r['FMF Claims']) || 0
+        };
+        var pulled = (r['Pulled At'] || '').trim();
+        if (pulled > gbaPulledAt) gbaPulledAt = pulled;
+        if (isSite) gbaData.push(row); else gbaNational.push(row);
+      });
+      if (gbaData.length || gbaNational.length) {
+        document.getElementById('gbaCard').style.display = 'block';
+        renderGbaTable();
+        renderChannelViews();
+      }
+    })
+    .catch(function(e) {
+      clearTimeout(timer);
+      document.getElementById('gbaCard').style.display = 'block';
+      document.getElementById('gbaSummary').style.display = 'none';
+      document.getElementById('gbaBody').innerHTML =
+        '<tr><td colspan="14" style="padding:20px; color:var(--text-gray); line-height:1.7">' +
+        'Could not load Brand Fund and Agency data (' + esc(e.message || 'network error') + ').</td></tr>';
+    });
+}
+
+function sortGbaBy(col) {
+  if (gbaSortCol === col) gbaSortDir *= -1;
+  else { gbaSortCol = col; gbaSortDir = (col === 'siteId' || col === 'region' || col === 'source') ? 1 : -1; }
+  renderGbaTable();
+}
+function toggleGbaExpand() { gbaExpanded = !gbaExpanded; renderGbaTable(); }
+
+function renderGbaTable() {
+  if (!gbaData.length && !gbaNational.length) return;
+  var q = (document.getElementById('gbaSearch').value || '').toLowerCase();
+  var srcSel = document.getElementById('gbaSource').value;
+  var accEl = document.getElementById('filterAccount');
+  var fromEl = document.getElementById('filterFrom');
+  var toEl = document.getElementById('filterTo');
+  var acc = accEl ? accEl.value : 'all';
+  var from = fromEl && fromEl.value ? norm(fromEl.value) : '';
+  var to = toEl && toEl.value ? norm(toEl.value) : '';
+  var accRegion = acc !== 'all' ? shortName(acc).toLowerCase() : null;
+  var rmcSites = getScopeSites();
+  function inMonths(r) { return (!from || r.month >= from) && (!to || r.month <= to); }
+  function srcOk(r) { return srcSel === 'all' || r.source === srcSel; }
+  var regionCache = {};
+  function regionOf(sid) { if (!(sid in regionCache)) regionCache[sid] = metaRegionOf(sid); return regionCache[sid]; }
+
+  var by = {};
+  gbaData.forEach(function(r) {
+    if (!inMonths(r) || !srcOk(r)) return;
+    if (rmcSites && rmcSites.indexOf(r.siteId) === -1) return;
+    var region = regionOf(r.siteId);
+    if (accRegion && region.toLowerCase() !== accRegion) return;
+    if (q && r.siteId.toLowerCase().indexOf(q) === -1 && region.toLowerCase().indexOf(q) === -1) return;
+    var a = by[r.siteId] || (by[r.siteId] = { siteId: r.siteId, region: region, srcs: {}, camps: {}, spend: 0, imps: 0, clicks: 0, sv: 0, fmf: 0, splitSpend: 0 });
+    a.srcs[r.source] = true; a.camps[r.campId || r.camp] = true;
+    a.spend += r.spend; a.imps += r.imps; a.clicks += r.clicks; a.sv += r.sv; a.fmf += r.fmf;
+    if (/^Split/i.test(r.alloc)) a.splitSpend += r.spend;
+  });
+  var rows = Object.keys(by).map(function(k) {
+    var a = by[k], sk = Object.keys(a.srcs);
+    return {
+      siteId: a.siteId, region: a.region, source: sk.length > 1 ? 'Both' : (sk[0] || ''),
+      camps: Object.keys(a.camps).length, spend: a.spend, imps: a.imps, clicks: a.clicks, sv: a.sv, fmf: a.fmf,
+      cpm: a.imps > 0 ? a.spend / a.imps * 1000 : null,
+      ctr: a.imps > 0 ? a.clicks / a.imps * 100 : null,
+      cpv: a.sv > 0 ? a.spend / a.sv : null,
+      cpf: a.fmf > 0 ? a.spend / a.fmf : null,
+      splitPct: a.spend > 0 ? a.splitSpend / a.spend * 100 : null
+    };
+  }).filter(function(r) { return r.spend > 0 || r.imps > 0; });
+
+  var tS = 0, tI = 0, tC = 0, tV = 0, tF = 0;
+  rows.forEach(function(r) { tS += r.spend; tI += r.imps; tC += r.clicks; tV += r.sv; tF += r.fmf; });
+  var tCpm = tI > 0 ? tS / tI * 1000 : null, tCtr = tI > 0 ? tC / tI * 100 : null;
+  var tCpv = tV > 0 ? tS / tV : null, tCpf = tF > 0 ? tS / tF : null;
+
+  rows.sort(function(a, b) {
+    var va = a[gbaSortCol], vb = b[gbaSortCol];
+    if (va === null && vb === null) return 0;
+    if (va === null) return 1;
+    if (vb === null) return -1;
+    if (typeof va === 'number' && typeof vb === 'number') return gbaSortDir * (va - vb);
+    return gbaSortDir * String(va).localeCompare(String(vb));
+  });
+  var order = ['siteId', 'region', 'source', 'camps', 'spend', 'imps', 'clicks', 'cpm', 'ctr', 'sv', 'cpv', 'fmf', 'cpf', 'splitPct'];
+  var ths = document.querySelectorAll('#gbaTable thead th');
+  for (var i = 0; i < ths.length; i++) {
+    ths[i].classList.remove('sorted-asc', 'sorted-desc');
+    if (order[i] === gbaSortCol) ths[i].classList.add(gbaSortDir === 1 ? 'sorted-asc' : 'sorted-desc');
+  }
+  var dash = '&mdash;';
+  function money(v) { return v === null ? dash : '$' + fmt$(v); }
+  var display = gbaExpanded ? rows : rows.slice(0, COLLAPSED_ROWS);
+  var html = '';
+  display.forEach(function(r) {
+    html += '<tr><td>' + esc(r.siteId) + '</td><td>' + esc(r.region || '—') + '</td><td>' + esc(r.source) + '</td>' +
+      '<td class="num">' + numFmt(r.camps) + '</td>' +
+      '<td class="num" style="font-weight:700">$' + fmt$(r.spend) + '</td>' +
+      '<td class="num">' + numFmt(Math.round(r.imps)) + '</td>' +
+      '<td class="num">' + numFmt(Math.round(r.clicks)) + '</td>' +
+      '<td class="num">' + money(r.cpm) + '</td>' +
+      '<td class="num">' + (r.ctr === null ? dash : r.ctr.toFixed(2) + '%') + '</td>' +
+      '<td class="num">' + numFmt(Math.round(r.sv)) + '</td>' +
+      '<td class="num">' + money(r.cpv) + '</td>' +
+      '<td class="num">' + numFmt(Math.round(r.fmf)) + '</td>' +
+      '<td class="num">' + money(r.cpf) + '</td>' +
+      '<td class="num">' + (r.splitPct === null ? dash : (r.splitPct < 0.5 ? '0%' : r.splitPct.toFixed(0) + '%')) + '</td></tr>';
+  });
+  if (!rows.length) {
+    html = '<tr><td colspan="14" style="padding:20px; color:var(--text-gray)">No Brand Fund or Agency spend for the current filters.</td></tr>';
+  } else {
+    html += '<tr class="sim-total"><td>Total</td><td>' + numFmt(rows.length) + (rows.length === 1 ? ' site' : ' sites') + '</td><td></td><td></td>' +
+      '<td class="num">$' + fmt$(tS) + '</td><td class="num">' + numFmt(Math.round(tI)) + '</td><td class="num">' + numFmt(Math.round(tC)) + '</td>' +
+      '<td class="num">' + money(tCpm) + '</td><td class="num">' + (tCtr === null ? dash : tCtr.toFixed(2) + '%') + '</td>' +
+      '<td class="num">' + numFmt(Math.round(tV)) + '</td><td class="num">' + money(tCpv) + '</td>' +
+      '<td class="num">' + numFmt(Math.round(tF)) + '</td><td class="num">' + money(tCpf) + '</td><td></td></tr>';
+  }
+  document.getElementById('gbaBody').innerHTML = html;
+
+  document.getElementById('gbaSummary').style.display = '';
+  function stat(l, v) { return '<div><div class="sim-stat-label">' + l + '</div><div class="sim-stat-value">' + v + '</div></div>'; }
+  document.getElementById('gbaSummary').innerHTML =
+    stat('Sites with spend', numFmt(rows.length)) + stat('Spend', '$' + fmt$(tS)) + stat('Impressions', numFmt(Math.round(tI))) +
+    stat('Store Visits', numFmt(Math.round(tV))) + stat('Cost / Visit', money(tCpv)) +
+    stat('FMF Claims', numFmt(Math.round(tF))) + stat('Cost per FMF', money(tCpf)) +
+    stat('Last updated', gbaPulledAt ? esc(gbaPulledAt.slice(0, 10)) : dash);
+
+  var staleEl = document.getElementById('gbaStale');
+  var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(gbaPulledAt || '');
+  var age = null;
+  if (m) { var n = new Date(); age = Math.floor((Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) - Date.UTC(+m[1], +m[2] - 1, +m[3])) / 86400000); }
+  if (age !== null && age >= 2) {
+    staleEl.style.display = 'block';
+    staleEl.textContent = 'This data was last refreshed ' + gbaPulledAt.slice(0, 10) + ' (' + age + ' days ago). The daily update may not have run.';
+  } else staleEl.style.display = 'none';
+
+  document.getElementById('gbaFooter').textContent = 'Showing ' + display.length + ' of ' + rows.length + ' sites — ' + scopeLabel();
+  renderExpandBtn('gbaExpandWrap', gbaExpanded, rows.length, display.length, 'toggleGbaExpand', 'sites');
+
+  // ---- campaigns with no site in the name (regional Search, national video, etc.) ----
+  var nat = {};
+  gbaNational.forEach(function(r) {
+    if (!inMonths(r) || !srcOk(r)) return;
+    var k = r.campId || r.camp;
+    var a = nat[k] || (nat[k] = { camp: r.camp, source: r.source, spend: 0, imps: 0, clicks: 0, fmf: 0 });
+    a.spend += r.spend; a.imps += r.imps; a.clicks += r.clicks; a.fmf += r.fmf;
+  });
+  var natRows = Object.keys(nat).map(function(k) { return nat[k]; })
+    .filter(function(a) { return a.spend > 0 || a.imps > 0; }).sort(function(a, b) { return b.spend - a.spend; });
+  var natHtml = '';
+  if (natRows.length) {
+    var nS = 0, nI = 0, nC = 0, nF = 0;
+    natRows.forEach(function(a) { nS += a.spend; nI += a.imps; nC += a.clicks; nF += a.fmf; });
+    natHtml = '<div style="margin-top:22px"><div class="table-title" style="font-size:14px; margin-bottom:8px">' +
+      'Regional &amp; national campaigns (not tied to a single site)</div>' +
+      '<table id="gbaNatTable"><thead><tr><th>Campaign</th><th>Source</th><th style="text-align:right">Spend</th>' +
+      '<th style="text-align:right">Impressions</th><th style="text-align:right">Clicks</th>' +
+      '<th style="text-align:right">FMF Claims</th></tr></thead><tbody>';
+    natRows.slice(0, 15).forEach(function(a) {
+      natHtml += '<tr><td>' + esc(a.camp.replace(/\s*corporate_.*$/i, '')) + '</td><td>' + esc(a.source) + '</td>' +
+        '<td class="num" style="font-weight:700">$' + fmt$(a.spend) + '</td><td class="num">' + numFmt(Math.round(a.imps)) + '</td>' +
+        '<td class="num">' + numFmt(Math.round(a.clicks)) + '</td><td class="num">' + numFmt(Math.round(a.fmf)) + '</td></tr>';
+    });
+    natHtml += '<tr class="sim-total"><td>Total' + (natRows.length > 15 ? ' (all ' + natRows.length + ' campaigns)' : '') + '</td><td></td>' +
+      '<td class="num">$' + fmt$(nS) + '</td><td class="num">' + numFmt(Math.round(nI)) + '</td><td class="num">' + numFmt(Math.round(nC)) + '</td>' +
+      '<td class="num">' + numFmt(Math.round(nF)) + '</td></tr></tbody></table></div>';
+  }
+  document.getElementById('gbaNatWrap').innerHTML = natHtml;
+
+  document.getElementById('gbaNote').innerHTML =
+    'Google Ads delivery from the <strong>Brand Fund</strong> account (video, Coming Soon and other Brand Fund campaigns) and the <strong>Agency</strong> account (agency-run Search and video), by site and month. ' +
+    'Local Performance Max campaigns in the regional accounts are shown in the main tables above, not here. ' +
+    '<strong>Campaigns that name several sites are split evenly across them</strong> (spend, clicks, store visits and FMF claims), so those figures are an allocation, not a measurement. ' +
+    'Store visits are shown with the same adjustment as the rest of this dashboard. ' +
+    '<strong>Cost per FMF</strong> = spend &divide; FMF claims (VideoSkipped and VideoCompleted conversions). ' +
+    'Regional and national campaigns are not allocated to sites and ignore the Region and RMC filters. ' +
+    'Region comes from the budget feeds, so a site missing from them shows a dash and is hidden when a Region is selected. ' +
+    'Rewritten each morning' + (gbaPulledAt ? ' (last update ' + esc(gbaPulledAt.slice(0, 10)) + ')' : '') + '.';
+}
+
 /* ================================================================
    CHANNELS — Google Ads and Meta together
    Combined summary + Spend by Site on the Overview. Google Ads
@@ -2618,7 +2943,8 @@ function channelAgg() {
     gCampN: useG ? gCamps.length : 0, mCampN: useM ? mCamps.length : 0,
     metaMissing: ch !== 'google' && !metaLoaded,
     g: { spend: 0, imps: 0, clicks: 0, sv: 0 }, m: { spend: 0, imps: 0, clicks: 0, fmf: 0 },
-    months: {}, sites: {}, gOther: 0, mNational: 0
+    months: {}, sites: {}, gOther: 0, mNational: 0,
+    gba: { spend: 0, national: 0 }, gbaOn: false, gbaSkippedByCampaign: false
   };
   function mon(k) { return out.months[k] || (out.months[k] = { g: 0, m: 0, gi: 0, mi: 0, gc: 0, mc: 0, gsv: 0, mf: 0 }); }
   function site(sid, region) {
@@ -2636,6 +2962,40 @@ function channelAgg() {
       var sid = getSiteId(r['Campaign Name'] || '');
       if (sid) site(sid, shortName(r['Account Name'] || '')).g += c; else out.gOther += c;
     });
+  }
+  // Brand Fund and Agency Google campaigns (separate feed) count toward Google Ads here.
+  // A Google campaign filter narrows only the regional Performance Max data, so it leaves these out.
+  if (useG && (gbaData.length || gbaNational.length)) {
+    if (gCamps.length) out.gbaSkippedByCampaign = true;
+    else {
+      out.gbaOn = true;
+      var gRegionCache = {};
+      var gRegionOf = function(sid) {
+        if (!(sid in gRegionCache)) gRegionCache[sid] = metaRegionOf(sid);
+        return gRegionCache[sid];
+      };
+      var inG = function(r) { return (!from || r.month >= from) && (!to || r.month <= to); };
+      var addG = function(r) {
+        out.g.spend += r.spend; out.g.imps += r.imps; out.g.clicks += r.clicks; out.g.sv += r.sv;
+        var mg = mon(r.month); mg.g += r.spend; mg.gi += r.imps; mg.gc += r.clicks; mg.gsv += r.sv;
+        out.gba.spend += r.spend;
+      };
+      gbaData.forEach(function(r) {
+        if (!inG(r)) return;
+        if (rmcSites && rmcSites.indexOf(r.siteId) === -1) return;
+        var region = gRegionOf(r.siteId);
+        if (accRegion && region.toLowerCase() !== accRegion) return;
+        addG(r);
+        site(r.siteId, region).g += r.spend;
+      });
+      if (unscoped) {
+        gbaNational.forEach(function(r) {
+          if (!inG(r)) return;
+          addG(r);
+          out.gOther += r.spend; out.gba.national += r.spend;
+        });
+      }
+    }
   }
   if (useM) {
     var regionCache = {};
@@ -2795,7 +3155,9 @@ function renderComboCard(a) {
   var notes = [];
   if ((comboMetric === 'fmf' || comboMetric === 'cpf') && !metaHasFmf) notes.push('FMF Claims for Meta aren&rsquo;t connected yet, so this chart is empty. It will fill in once the Meta feed includes an &ldquo;FMF Claims&rdquo; column.');
   if (a.metaMissing) notes.push('Meta data isn&rsquo;t available right now, so only Google Ads is shown.');
-  if (a.useM && !a.unscoped) notes.push('National Meta campaigns are left out while a Region, RMC or Franchise Partner filter is on.');
+  if (a.useM && !a.unscoped) notes.push('National Meta, Brand Fund and Agency campaigns are left out while a Region, RMC or Franchise Partner filter is on.');
+  if (a.gbaOn) notes.push('Google Ads here includes $' + fmt$(a.gba.spend) + ' from the Brand Fund and Agency accounts' + (a.unscoped && a.gba.national > 0 ? ' ($' + fmt$(a.gba.national) + ' of it regional or national, not tied to a site)' : '') + '. The Google Ads tab\u2019s main tables cover the regional Performance Max campaigns; Brand Fund and Agency have their own table at the bottom of that tab.');
+  if (a.gbaSkippedByCampaign) notes.push('A Google Ads campaign filter is on, so Brand Fund and Agency campaigns are left out of the Google total.');
   if (a.ch !== 'meta') notes.push('Store visits and cost per store visit are Google Ads only (Meta has no store-visit signal), so they are not blended here &mdash; see the Google Ads section below.');
   else notes.push('Meta has no store-visit signal, so store visits and cost per store visit are not shown for this channel.');
   document.getElementById('comboNote').innerHTML = notes.join(' ');
@@ -2883,7 +3245,8 @@ function renderSiteSpend(a) {
   renderExpandBtn('siteSpendExpandWrap', siteSpendExpanded, rows.length, display.length, 'toggleSiteSpendExpand', 'sites');
 
   var n = 'Google Ads spend comes from the campaign data on this page; Meta spend comes from the Meta feed, where campaigns covering several sites are split evenly across them. ' +
-    '&ldquo;Not tied to a site&rdquo; holds Google Ads campaigns with no site ID and, when no Region, RMC or Franchise Partner filter is set, national Meta campaigns, so the total matches the summary above.';
+    'Google Ads includes the Brand Fund and Agency accounts, where campaigns covering several sites are split evenly across them. ' +
+    '&ldquo;Not tied to a site&rdquo; holds Google Ads campaigns with no site ID (including regional Brand Fund and Agency campaigns) and, when no Region, RMC or Franchise Partner filter is set, national Meta campaigns, so the total matches the summary above.';
   document.getElementById('siteSpendNote').innerHTML = n;
 }
 
@@ -2919,6 +3282,7 @@ function applyFilters() {
   renderSimTable();
   renderPaceTable();
   renderMetaTable();
+  renderGbaTable();
   renderChannelViews();
 }
 
@@ -4604,7 +4968,7 @@ function downloadPDF() {
   printRestore = function() {
     addedImgs.forEach(function(im) { if (im.parentNode) im.parentNode.removeChild(im); });
     tableExpanded = saved.t; simExpanded = saved.s; paceExpanded = saved.p; metaExpanded = saved.m; siteSpendExpanded = saved.c;
-    renderTable(); renderSimTable(); renderPaceTable(); renderMetaTable(); renderChannelViews();
+    renderTable(); renderSimTable(); renderPaceTable(); renderMetaTable(); renderGbaTable(); renderChannelViews();
     printRestore = null;
   };
 
@@ -4614,7 +4978,7 @@ function downloadPDF() {
   if (activeTab === 'recommended') simExpanded = true;
   if (activeTab === 'budget') paceExpanded = true;
   if (activeTab === 'meta') metaExpanded = true;
-  renderTable(); renderSimTable(); renderPaceTable(); renderMetaTable(); renderChannelViews();
+  renderTable(); renderSimTable(); renderPaceTable(); renderMetaTable(); renderGbaTable(); renderChannelViews();
 
   // charts -> images
   if (activeTab === 'overview' || activeTab === 'google') {
